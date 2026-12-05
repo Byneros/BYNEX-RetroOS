@@ -1,0 +1,227 @@
+﻿{
+    "script":  "diagnose-library.ps1",
+    "scriptVersion":  "1.0.0",
+    "generatedAt":  "2026-11-25T14:45:48.2612601-05:00",
+    "package":  "org.bynex.retro",
+    "romRoot":  "/storage/emulated/0/BYNEX/ROMs",
+    "romFile":  "/storage/emulated/0/BYNEX/ROMs/nes/Spacegulls-1.1.nes",
+    "device":  {
+                   "authorized":  true,
+                   "ready":  [
+                                 "12f395970505           device product:selene_global model:21061119AL device:selene transport_id:60"
+                             ]
+               },
+    "adb":  "C:\\Users\\NELSON JULIO\\crewai_ollama\\BYNEX-RetroOS\\.tooling\\android-sdk\\platform-tools\\adb.exe",
+    "installed":  {
+                      "versionName":  "versionName=0.2.1-library-fix",
+                      "versionCode":  "versionCode=3 minSdk=26 targetSdk=34",
+                      "codePath":  "codePath=/data/app/~~0pAwqcNZDjB49bt9GCgbrg==/org.bynex.retro-D9VNmgkYwWdJV6o4QqhERA=="
+                  },
+    "permissions":  {
+                        "declaredInManifest":  true,
+                        "appopsPackage":  [
+                                              "Uid mode: MANAGE_EXTERNAL_STORAGE: allow",
+                                              "MANAGE_EXTERNAL_STORAGE: default; time=+38m18s233ms ago"
+                                          ],
+                        "appopsPackageExit":  0,
+                        "appopsAlternate":  [
+                                                "Uid mode: MANAGE_EXTERNAL_STORAGE: allow",
+                                                "MANAGE_EXTERNAL_STORAGE: default; time=+38m18s314ms ago"
+                                            ],
+                        "grepManage":  [
+                                           "      android.permission.MANAGE_EXTERNAL_STORAGE",
+                                           "Failed to write while dumping service package: Broken pipe"
+                                       ]
+                    },
+    "storage":  {
+                    "rootExists":  true,
+                    "rootListingExit":  0,
+                    "rootEntries":  [
+                                        "dreamcast",
+                                        "gb",
+                                        "gba",
+                                        "gbc",
+                                        "megadrive",
+                                        "n64",
+                                        "nes",
+                                        "psp",
+                                        "psx",
+                                        "snes"
+                                    ],
+                    "canonical":  "/storage/emulated/0/BYNEX/ROMs",
+                    "romStat":  "65552 /storage/emulated/0/BYNEX/ROMs/nes/Spacegulls-1.1.nes",
+                    "romSizeMatches":  true,
+                    "df":  [
+                               "Filesystem      Size Used Avail Use% Mounted on",
+                               "/dev/fuse       105G  54G   50G  52% /storage/emulated"
+                           ],
+                    "shellCanSeeRoot":  true
+                },
+    "systemFolders":  {
+                          "nes":  {
+                                      "exists":  true,
+                                      "entries":  1,
+                                      "accepted":  1,
+                                      "rejected":  [
+
+                                                   ],
+                                      "names":  [
+                                                    "Spacegulls-1.1.nes"
+                                                ]
+                                  },
+                          "snes":  {
+                                       "exists":  true,
+                                       "entries":  0,
+                                       "accepted":  0,
+                                       "rejected":  [
+
+                                                    ],
+                                       "names":  [
+
+                                                 ]
+                                   },
+                          "gb":  {
+                                     "exists":  true,
+                                     "entries":  0,
+                                     "accepted":  0,
+                                     "rejected":  [
+
+                                                  ],
+                                     "names":  [
+
+                                               ]
+                                 },
+                          "gba":  {
+                                      "exists":  true,
+                                      "entries":  1,
+                                      "accepted":  0,
+                                      "rejected":  [
+                                                       "Donkey Kong Country (USA) (Rev 1).sfc"
+                                                   ],
+                                      "names":  [
+                                                    "Donkey Kong Country (USA) (Rev 1).sfc"
+                                                ]
+                                  },
+                          "megadrive":  {
+                                            "exists":  true,
+                                            "entries":  9,
+                                            "accepted":  2,
+                                            "rejected":  [
+                                                             "_leggime.txt",
+                                                             "_leiame.txt",
+                                                             "_liesmich.txt",
+                                                             "_lisezmoi.txt",
+                                                             "_readme.txt",
+                                                             "images",
+                                                             "media"
+                                                         ],
+                                            "names":  [
+                                                          "16t.md",
+                                                          "3 Ninjas Kick Back.md",
+                                                          "_leggime.txt",
+                                                          "_leiame.txt",
+                                                          "_liesmich.txt",
+                                                          "_lisezmoi.txt",
+                                                          "_readme.txt",
+                                                          "images",
+                                                          "media"
+                                                      ]
+                                        },
+                          "psx":  {
+                                      "exists":  true,
+                                      "entries":  0,
+                                      "accepted":  0,
+                                      "rejected":  [
+
+                                                   ],
+                                      "names":  [
+
+                                                ]
+                                  },
+                          "n64":  {
+                                      "exists":  true,
+                                      "entries":  0,
+                                      "accepted":  0,
+                                      "rejected":  [
+
+                                                   ],
+                                      "names":  [
+
+                                                ]
+                                  },
+                          "nds":  {
+                                      "exists":  false,
+                                      "entries":  0,
+                                      "accepted":  0,
+                                      "rejected":  [
+
+                                                   ],
+                                      "names":  [
+
+                                                ]
+                                  },
+                          "psp":  {
+                                      "exists":  true,
+                                      "entries":  0,
+                                      "accepted":  0,
+                                      "rejected":  [
+
+                                                   ],
+                                      "names":  [
+
+                                                ]
+                                  },
+                          "dreamcast":  {
+                                            "exists":  true,
+                                            "entries":  0,
+                                            "accepted":  0,
+                                            "rejected":  [
+
+                                                         ],
+                                            "names":  [
+
+                                                      ]
+                                        }
+                      },
+    "preferences":  {
+                        "readable":  true,
+                        "romRoot":  "/storage/emulated/0/BYNEX/ROMs",
+                        "scanDepth":  null,
+                        "systemFilter":  "NES",
+                        "favoritesOnly":  null,
+                        "sortOrder":  "NAME",
+                        "raw":  [
+                                    "\u003c?xml version=\u00271.0\u0027 encoding=\u0027utf-8\u0027 standalone=\u0027yes\u0027 ?\u003e",
+                                    "\u003cmap\u003e",
+                                    "    \u003cint name=\"scan_depth\" value=\"0\" /\u003e",
+                                    "    \u003cstring name=\"core_NES\"\u003efceumm_libretro_android.so\u003c/string\u003e",
+                                    "    \u003cstring name=\"core_MEGADRIVE\"\u003egenesis_plus_gx_libretro_android.so\u003c/string\u003e",
+                                    "    \u003cboolean name=\"immersive\" value=\"true\" /\u003e",
+                                    "    \u003cstring name=\"system_filter\"\u003eNES\u003c/string\u003e",
+                                    "    \u003cstring name=\"rom_root\"\u003e/storage/emulated/0/BYNEX/ROMs\u003c/string\u003e",
+                                    "    \u003cboolean name=\"favorites_only\" value=\"false\" /\u003e",
+                                    "    \u003cstring name=\"sort_order\"\u003eNAME\u003c/string\u003e",
+                                    "\u003c/map\u003e"
+                                ]
+                    },
+    "scanLog":  [
+                    "11-25 14:45:51.755 17701 17701 I BYNEX_SCAN: stage=SCAN_START depth=0 root=/storage/emulated/0/BYNEX/ROMs",
+                    "11-25 14:45:51.757 17701 17701 I BYNEX_SCAN: stage=STORAGE isExternalStorageManager=true",
+                    "11-25 14:45:51.811 17701 17723 I BYNEX_SCAN: stage=SCAN_END status=READY exists=true isDirectory=true readable=true root=/storage/emulated/0/BYNEX/ROMs canonical=/storage/emulated/0/BYNEX/ROMs",
+                    "11-25 14:45:51.812 17701 17723 I BYNEX_SCAN: stage=SYSTEMS found=NES,SNES,GB,GBA,MEGADRIVE,PSX,N64,PSP,DREAMCAST filesSeen=9 accepted=3 inaccessible=0 truncated=false",
+                    "11-25 14:45:51.814 17701 17723 I BYNEX_SCAN: stage=REJECTED reason=extension_no_admitida count=6 files=Donkey Kong Country (USA) (Rev 1).sfc,_leggime.txt,_leiame.txt,_liesmich.txt,_lisezmoi.txt,_readme.txt",
+                    "11-25 14:45:51.814 17701 17723 I BYNEX_SCAN: stage=DURATION ms=50",
+                    "11-25 14:45:51.909 17701 17701 I BYNEX_SCAN: stage=FILTER before=3 after=1 system=NES favoritesOnly=false search=none",
+                    "11-25 14:45:51.917 17701 17701 I BYNEX_SCAN: stage=FILTER before=3 after=1 system=NES favoritesOnly=false search=none",
+                    "11-25 14:45:51.920 17701 17701 I BYNEX_SCAN: stage=FILTER before=3 after=1 system=NES favoritesOnly=false search=none"
+                ],
+    "conclusion":  [
+                       "Se rechazaron archivos por extension: comprueba que la ROM tenga una extension admitida y este en la carpeta de su sistema (p. ej. .sfc en snes/).",
+                       "El proceso de BYNEX ve y acepta las ROMs: status=READY, accepted=3."
+                   ],
+    "limitations":  [
+                        "adb shell se ejecuta como usuario shell: que vea la carpeta NO demuestra que el proceso de BYNEX la vea.",
+                        "El script no concede permisos ni modifica nada; si falta acceso, se indica como accion manual.",
+                        "Un Intent o un escaneo correcto no demuestran que el juego arranque: eso requiere mirar la pantalla del telefono."
+                    ]
+}

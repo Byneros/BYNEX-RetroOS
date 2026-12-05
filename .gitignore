@@ -1,2 +1,8 @@
 # Toolchain local de compilación (Gradle + Android SDK), no forma parte del proyecto.
 .tooling/
+
+# platform-tools descargadas localmente para ADB.
+tools/
+
+# Copias de seguridad locales de scripts.
+scripts/*.bak

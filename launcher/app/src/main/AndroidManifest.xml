@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Acceso de lectura a la carpeta de ROMs. En Android 11+ se solicita
-         "acceso a todos los archivos" porque RetroArch recibe rutas de archivo. -->
+         "acceso a todos los archivos" porque RetroArch recibe rutas de archivo
+         absolutas; es un compromiso técnico documentado en docs/ARCHITECTURE.md. -->
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
@@ -12,10 +13,19 @@
         android:name="android.hardware.gamepad"
         android:required="false" />
 
-    <!-- Visibilidad de paquetes (Android 11+) para resolver RetroArch/Lemuroid. -->
+    <!-- Visibilidad de paquetes (Android 11+) para detectar emuladores y el
+         resto de aplicaciones de inicio al salir a Android. -->
     <queries>
         <package android:name="com.retroarch" />
+        <package android:name="com.retroarch.aarch64" />
         <package android:name="com.swordfish.lemuroid" />
+        <package android:name="org.ppsspp.ppsspp" />
+        <package android:name="org.ppsspp.ppssppgold" />
+        <package android:name="com.github.stenzek.duckstation" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
     </queries>
 
     <application
@@ -56,5 +66,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".SettingsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/settings"
+            android:screenOrientation="landscape" />
     </application>
 </manifest>

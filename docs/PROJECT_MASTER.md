@@ -156,7 +156,8 @@ Implicaría, como mínimo: port de U-Boot/TF-A para el bootloader MediaTek, árb
 | Fase | Objetivo | Entregable | Criterio de salida |
 |---|---|---|---|
 | **Sprint 0 (este)** | Auditoría de viabilidad | Documentos + script de diagnóstico | Informe firmado con recomendación |
-| **Sprint 1** | Medición real en el dispositivo, sin modificarlo | `diagnostics/` con JSON y MD del script; benchmark de emuladores instalados manualmente por el usuario | Identidad y hardware confirmados; FPS/frametimes por sistema |
+| **Sprint 1** | Medición real en el dispositivo, sin modificarlo | `diagnostics/` con JSON y MD del script; benchmark de emuladores instalados manualmente por el usuario; corrección de la integración con RetroArch y sus evidencias (`docs/RETROARCH_INTEGRATION.md`, `docs/ROOT_CAUSE_REPORT.md`, `diagnostics/sprint1-retroarch-evidence.md`); corrección de la biblioteca 0.2.1-library-fix (`docs/LIBRARY_ROOT_CAUSE_REPORT.md`, `diagnostics/sprint1-library-fix-evidence.md`, `scripts/diagnose-library.ps1`) | Identidad y hardware confirmados; biblioteca y filtro NES verificados en el dispositivo (`diagnostics/sprint1-acceptance-2026-11-25.md`); **lanzamiento de Spacegulls NO cumplido**: pantalla negra reproducida el 2026-11-25, probable núcleo FCEUmm ausente; FPS/frametimes pendientes |
+| **Sprint 1.1 — biblioteca** | Recuperar la ROM invisible y evitar que un fallo de escaneo quede oculto | Launcher 0.2.1-library-fix: escaneo con diagnóstico `BYNEX_SCAN`, estados de fallo distintos, «Actualizar biblioteca», «Restablecer filtros», indicador de escaneo, totales visibles/detectados, diagnóstico de biblioteca en Ajustes y `scripts/diagnose-library.ps1` | 55 pruebas unitarias OK; APK compilado; **aceptación física parcial (2026-11-25)**: `SCAN_END status=READY accepted=3` y filtro NES→1 en el Redmi 10; pulsaciones de UI pendientes con el teléfono desbloqueado |
 | **Sprint 2** | Decisión go/no-go para desbloqueo | Actualización de `FEASIBILITY_REPORT.md` y `RISK_ASSESSMENT.md` | Rendimiento y estabilidad aceptables; backup y recuperación probados |
 | **Sprint 3** | Build Android personalizada (si go) | Imagen LineageOS verificada + launcher FOSS + perfil de arranque | Instalación reproducible y reversión documentada |
 | **Sprint 4 (opcional)** | Exploración mainline | Evaluación de `mt6768-mainline` para `selene` | Soportes de display/táctil/audio/WiFi en mainline |
@@ -170,6 +171,15 @@ Implicaría, como mínimo: port de U-Boot/TF-A para el bootloader MediaTek, árb
 | `docs/PROJECT_MASTER.md` | Este documento: alcance, identidad, hallazgos, opciones, plan |
 | `docs/HARDWARE_SPECIFICATIONS.md` | Especificaciones y cadena de arranque, con grado de confianza |
 | `docs/BENCHMARK_PROTOCOL.md` | Protocolo de medición de FPS, frametime, térmica y autonomía (Sprint 1) |
+| `docs/RETROARCH_INTEGRATION.md` | Contrato real de lanzamiento en RetroArch 1.22.2, resolución de núcleos, estados y diagnóstico |
+| `docs/ROOT_CAUSE_REPORT.md` | Causa raíz de la pantalla negra al lanzar contenido desde el launcher |
+| `docs/LIBRARY_ROOT_CAUSE_REPORT.md` | Causa raíz de la biblioteca vacía con la ROM presente; estados, instrumentación y evaluación de SAF |
+| `diagnostics/sprint1-retroarch-evidence.md` | Evidencias de compilación y pruebas de la corrección; aceptación física pendiente |
+| `diagnostics/sprint1-library-fix-evidence.md` | Evidencias reales de 0.2.1-library-fix: 55 pruebas, APK y SHA256, script ejecutado; biblioteca y filtro NES verificados en el dispositivo |
+| `diagnostics/sprint1-acceptance-2026-11-25.md` | Aceptación física: biblioteca (captura), límites de MIUI para toques, **fallo de lanzamiento** con pantalla negra (capturas y registro) y cambio 0.2.2-core-warning |
+| `docs/MIUI_ACCEPTANCE_GUIDE.md` | Cómo habilitar toques por ADB e instalación de test en MIUI y cerrar la aceptación pendiente |
+| `diagnostics/library-report.md` / `.json` | Informe del último `diagnose-library.ps1` (sin dispositivo en la última ejecución) |
+| `docs/SYSTEM_TEST_MATRIX.md` | Matriz de pruebas por sistema y casos negativos; ejecución pendiente de dispositivo |
 | `docs/RECOVERY_PLAN.md` | Runbook de recuperación: backups, árbol de decisión y procedimientos |
 | `research/BATOCERA.md` | Batocera: soporte real, requisitos, veredicto |
 | `research/LAKKA.md` | Lakka: soporte real, requisitos, veredicto |
@@ -186,6 +196,9 @@ Implicaría, como mínimo: port de U-Boot/TF-A para el bootloader MediaTek, árb
 | `diagnostics/benchmark-template.json` | Plantilla de resultados del protocolo de benchmark |
 | `scripts/aggregate-benchmarks.ps1` | Agrega los JSON de benchmark en `diagnostics/bench-summary.md` |
 | `scripts/install-launcher.ps1` | Instala, consulta o revierte el launcher por ADB (sin root) |
+| `scripts/diagnose-retroarch.ps1` | Diagnóstico del contrato BYNEX → RetroArch y logcat del lanzamiento (sin root) |
+| `scripts/diagnose-library.ps1` | Diagnóstico de la biblioteca: permisos, carpetas, preferencias y log `BYNEX_SCAN` (sin root, sin cambios) |
+| `scripts/test-matrix.ps1` | Recorre la matriz por sistema, lanza cada ROM y guarda logcat (sin root) |
 
 ---
 

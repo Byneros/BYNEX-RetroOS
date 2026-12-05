@@ -8,6 +8,15 @@
     android:paddingStart="8dp"
     android:paddingEnd="8dp">
 
+    <ImageView
+        android:id="@+id/rom_cover"
+        android:layout_width="48dp"
+        android:layout_height="64dp"
+        android:layout_marginEnd="12dp"
+        android:background="#FF1A1A1A"
+        android:contentDescription="@string/cover_description"
+        android:scaleType="centerCrop" />
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -28,14 +37,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/rom_favorite"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:focusable="false"
+        android:minWidth="44dp"
+        android:textAllCaps="false"
+        android:textSize="18sp" />
 
     <Button
         android:id="@+id/rom_open_with"
         style="?android:attr/borderlessButtonStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:focusable="false"
         android:minWidth="0dp"
         android:text="@string/open_with_short"
         android:textAllCaps="false"

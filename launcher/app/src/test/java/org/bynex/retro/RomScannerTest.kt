@@ -109,6 +109,7 @@ class RomScannerTest {
             RetroSystem.MEGADRIVE to listOf("md", "gen", "smd"),
             RetroSystem.PSX to listOf("cue", "chd", "pbp", "m3u"),
             RetroSystem.N64 to listOf("z64", "n64", "v64"),
+            RetroSystem.NDS to listOf("nds"),
             RetroSystem.PSP to listOf("iso", "cso", "chd"),
             RetroSystem.DREAMCAST to listOf("gdi", "cdi", "chd")
         )

@@ -1,0 +1,222 @@
+# BYNEX Retro OS — Estado real del proyecto por Sprint
+
+**Corte:** 2026-12-05 · **Rama:** `master` · **Último commit:** `cdb9019` (2026-11-24, *Sprint 0: auditoría de viabilidad…*)
+**Base del análisis:** código en `launcher/`, 1 commit registrado, 78 rutas modificadas/sin seguimiento, documentos de `docs/`, `reports/`, `research/` y artefactos de `diagnostics/`.
+**Regla:** un ítem solo se marca cumplido si existe un artefacto, registro o captura en el repositorio. Lo que depende del teléfono físico y no tiene evidencia se marca **NO VERIFICABLE**, no «hecho».
+
+---
+
+## 0. Cuadro de mando
+
+| Sprint | Objetivo | Avance | Restante | Barra | Estado |
+|---|---|---|---|---|---|
+| **Sprint 0** | Auditoría de viabilidad y esqueleto del launcher | **100 %** | 0 % | `████████████████████` | Cerrado en entregables (firma no verificable) |
+| **Sprint 1** | Medición real + lanzamiento funcional en RetroArch | **43 %** | 57 % | `█████████░░░░░░░░░░░` | Abierto, criterio central NO cumplido |
+| **Sprint 1.1** | Corrección de la biblioteca (sub-sprint de 1) | **80 %** | 20 % | `████████████████░░░░` | Abierto, aceptación de UI parcial |
+| **Sprint 2** | Decisión go/no-go para desbloquear | **10 %** | 90 % | `██░░░░░░░░░░░░░░░░░░` | Abierto, sin medición |
+| **Sprint 3** | Build Android personalizada (si go) | **0 %** | 100 % | `░░░░░░░░░░░░░░░░░░░░` | Bloqueado por Sprint 2 |
+| **Sprint 4** | Exploración mainline (opcional) | **0 %** | 100 % | `░░░░░░░░░░░░░░░░░░░░` | No iniciado |
+| **Proyecto (plan por fases)** | — | **≈ 40 %** | ≈ 60 % | `████████░░░░░░░░░░░░` | 1 de 5 sprints cerrado |
+
+**Cómo se calculan los porcentajes (auditable):** cada sprint se descompone en sus criterios de salida tal como están escritos en `docs/PROJECT_MASTER.md` §7, `reports/FEASIBILITY_REPORT.md` §6 y `docs/SYSTEM_TEST_MATRIX.md`. A cada criterio se le asigna un peso según cuánto bloquea el objetivo del sprint, y se le da un avance solo por evidencia existente. Las tablas de cada sección muestran la aritmética, de modo que cualquiera pueda recalcularla o discutir el peso — no la evidencia.
+El avance global usa pesos de fase declarados (S0 20 %, S1 40 %, S2 25 %, S3 10 %, S4 5 %); es un indicador de gestión, no una medida de calidad.
+
+**Regresión respecto a lo que sugieren los documentos:** el trabajo del Sprint 1 **no está versionado**. El único commit del repositorio es el de Sprint 0; los 14 archivos modificados y 28 rutas nuevas (incluidas las correcciones 0.2.1/0.2.2/0.2.3, los cuatro tests instrumentados, los tres informes de diagnóstico y las cinco capturas) viven solo en el árbol de trabajo. Eso no cambia el avance técnico, pero sí el riesgo de perderlo.
+
+---
+
+## 1. Qué verifiqué en esta sesión y qué no
+
+### Verificado por inspección directa (2026-12-05)
+
+| Comprobación | Resultado |
+|---|---|
+| `git log` | 1 solo commit (`cdb9019`, Sprint 0). `git status`: 14 modificados, 28+ sin seguimiento |
+| Suite JVM ejecutada | **55 pruebas, 0 fallos, 0 errores** (`./gradlew testDebugUnitTest --rerun`, 2026-12-05; 8 clases, 55 métodos) |
+| Suite instrumentada por conteo estático | 4 clases, **9 métodos** (`CoreWarningInstrumentedTest` 2, `FileProviderTest` 3, `LibraryScanInstrumentedTest` 2, `RetroArchLaunchIntegrationTest` 2) |
+| APK compilado | `launcher/app/build/outputs/apk/debug/app-debug.apk` = 2 172 364 bytes, 2026-11-25 15:57 |
+| Identidad de versión en código | `versionCode = 5`, `versionName = "0.2.3-core-check"` |
+| Código de las correcciones | `EmulatorLauncher.unverifiedCore()`, `Settings.KEY_CORE_ACK_PREFIX = "core_ack_unverified_"`, botón `core_check_button` → `showCoreCheck()` en `SettingsActivity` (715 líneas), cadenas `core_unverified_*` y `core_check_button` |
+| Registro real de biblioteca | `diagnostics/library-report.md`: `versionCode=3`, `MANAGE_EXTERNAL_STORAGE: allow`, `SCAN_END status=READY`, `accepted=3`, `REJECTED reason=extension_no_admitida count=6` |
+| Informe de RetroArch | `diagnostics/retroarch-report.md`: `intent_delivered ok`, `retroarch_in_foreground ok`, **`core_loaded fail`**, `fceumm_installed info (no verificable)` |
+| Capturas | `01` muestra «1 de 3 juegos visibles · 0 favoritos · 0 duplicados», franja «Filtros activos: sistema NES» y Spacegulls-1.1; `03` muestra pantalla negra con spinner (13 KB, sin contenido) |
+| Ausencia de resultados | No existe ningún `bench-*.json` ni `bench-summary.md` (solo la plantilla); no existe `system-matrix-report.md/.json`; `firmware/` está **vacío**; no hay `LICENSE` |
+| Informes de fase 2 | `FEASIBILITY_REPORT.md` y `RISK_ASSESSMENT.md` siguen fechados «Sprint 0 · 2026-11-24» y conservan sus secciones de pendientes |
+
+### No verificable en esta sesión
+
+| Ítem | Motivo |
+|---|---|
+| Cualquier comportamiento en el Redmi 10 | Sin acceso ADB/físico al dispositivo (`diagnostics/inst-core-check.log`: `no devices/emulators found`) |
+| DIálogo «Núcleo sin verificar» en pantalla, botón «Comprobar núcleo NES» en pantalla | Nunca se verificaron visualmente; el teléfono se desconectó de ADB el 2026-11-25 |
+| Instalación efectiva de `0.2.2`/`0.2.3` | `adb install` devolvió `Success`, pero la versión instalada no se reconfirmó tras la desconexión |
+| «Informe firmado» del Sprint 0 | No existe documento de aceptación/firma en el repositorio |
+| Unidad de repuesto y aceptación de garantía (criterio 6/7 de Fase 2) | Depende del usuario; no hay constancia |
+
+---
+
+## 2. Sprint 0 — Auditoría de viabilidad
+
+`████████████████████` **100 %** · restante 0 %
+
+**Objetivo:** determinar si `selene` puede convertirse en consola retro y con qué ruta.
+
+| Entregable | Evidencia | Estado |
+|---|---|---|
+| Investigación de 7 plataformas | `research/` (7 archivos: Batocera, Lakka, EmuELEC, RetroPie, postmarketOS, LineageOS, AOSP) | Cumplido |
+| Identidad y hardware con confianza declarada | `docs/HARDWARE_SPECIFICATIONS.md`, `docs/PROJECT_MASTER.md` §2 (28 fuentes F1–F28) | Cumplido |
+| Matriz de compatibilidad y riesgos | `reports/COMPATIBILITY_MATRIX.md`, `reports/RISK_ASSESSMENT.md` (R01–R20) | Cumplido |
+| Recomendación ponderada | `reports/FEASIBILITY_REPORT.md`: A1 = 4,55 vs A2 = 3,30 vs demás ≤ 2,60 | Cumplido |
+| Runbook de recuperación | `docs/RECOVERY_PLAN.md` | Cumplido (documentado, no ejecutado — así se declara) |
+| Protocolo de benchmark | `docs/BENCHMARK_PROTOCOL.md` + `diagnostics/benchmark-template.json` | Cumplido |
+| Scripts de diagnóstico de solo lectura | `scripts/diagnose-device.ps1` (32 KB), `install-launcher.ps1`, `aggregate-benchmarks.ps1` | Cumplido |
+| Esqueleto del launcher | `launcher/` compilable, HOME + escaneo + Intent + FileProvider | Cumplido |
+| Criterio de salida «informe firmado» | No hay firma/acta en el repositorio | **NO VERIFICABLE** |
+
+**Pendiente real:** solo la formalidad de aceptación. Tarea P2: añadir `docs/ACTA_SPRINT0.md` con la decisión y fecha, o retirar «firmado» del criterio de salida. No bloquea nada.
+
+---
+
+## 3. Sprint 1 — Medición real y lanzamiento funcional
+
+`█████████░░░░░░░░░░░` **43 %** · restante 57 %
+
+| Criterio de salida | Peso | Avance | Aporte | Evidencia / falta |
+|---|---|---|---|---|
+| Identidad y hardware confirmados por script | 10 % | 100 % | 10,0 | `diagnostics/device-report.md` (21061119AL, selene, MT6769H, 3,62 GB, Android 13, bootloader bloqueado, slot `_a`) |
+| Biblioteca y filtro NES verificados en el dispositivo | 15 % | 90 % | 13,5 | `SCAN_END READY accepted=3` + captura `01`; faltan «Todos», búsqueda, «Restablecer filtros» y diagnóstico en pantalla |
+| Contrato RetroArch + aviso/comprobación de núcleo | 15 % | 85 % | 12,8 | Intent entregado, 7+4 pruebas, código 0.2.2/0.2.3; falta diálogo real y confirmación del núcleo |
+| **Lanzamiento jugable de Spacegulls** | 25 % | 20 % | 5,0 | Solo «regreso a BYNEX» OK (verificado). Imagen, sonido y controles: **NO** |
+| Matriz NES/SNES/GB/GBA/MD/PS1 + casos negativos | 15 % | 10 % | 1,5 | Matriz definida; 1 intento NES fallido; sin `system-matrix-report` |
+| Benchmark FPS/frametime/térmica/autonomía | 20 % | 0 % | 0,0 | Solo el protocolo y la plantilla; **cero corridas** |
+| **Total** | 100 % | — | **42,8 ≈ 43 %** | |
+
+**Lo cumplido, con evidencia:** identidad/hardware; biblioteca operativa; contrato de Intent correcto (activity exportada, rutas absolutas, extras entregados, RetroArch en primer plano); retorno a BYNEX; 55 pruebas JVM ejecutadas (55/55, 2026-12-05); APK 0.2.3 compilado e instalado.
+
+**Lo NO cumplido, con evidencia:** el criterio central —«Spacegulls sin pantalla negra»— falla. Pantalla negra ≥25 s con `Status: ok / LaunchState: COLD`, RetroArch vivo y en primer plano, en cuatro variantes de `LIBRETRO` (ruta absoluta, nombre de archivo, nombre corto y repetición tras instalar FCEUmm). RetroArch abierto sin ROM sí muestra su menú («1.22.2 - Sin núcleo»), lo que descarta un fallo de vídeo general. `retroarch-report.md` marca `core_loaded: fail` porque no hay líneas de RetroArch en el logcat.
+
+### Tareas pendientes del Sprint 1
+
+| ID | Tarea | Prioridad | Depende de | Actividades específicas | Criterio de aceptación |
+|---|---|---|---|---|---|
+| **S1-1** | Habilitar la aceptación de UI en MIUI | P0 | Acceso físico al teléfono | Activar «Depurar USB (Ajustes de seguridad)» e «Instalar vía USB»; `adb shell svc power stayon usb`; verificar con `input tap` sin `SecurityException` | `adb shell input tap` no lanza `INJECT_EVENTS`; `adb install` del APK de test no da `USER_RESTRICTED` |
+| **S1-2** | Determinar si FCEUmm está realmente instalado | P0 | S1-1 (o acceso manual al teléfono) | Abrir RetroArch → Actualizador en línea → Descargar núcleos; capturar la pantalla del actualizador y del listado de núcleos; comprobar «Cargar contenido» con la ROM desde el propio RetroArch | Captura con FCEUmm instalado **y** un núcleo visible en la lista de RetroArch; o el juego cargado desde el menú de RetroArch |
+| **S1-3** | Aislar la causa de la pantalla negra | P0 | S1-2 | 3 ramas: (a) otro núcleo NES (Mesen/Nestopia) por `LIBRETRO`; (b) otro driver de vídeo en RetroArch (gl→vulkan/glcore); (c) `log_to_file` activado y registro leído con el visor de RetroArch. Registrar cada variante con captura | Se ve el primer fotograma del juego y suena audio con al menos una combinación, y queda documentado cuál |
+| **S1-4** | Corregir el contrato `LIBRETRO` si S1-3 lo señala | P0 | S1-3 | Comparar el extra con lo que espera RetroArch 1.22.2 (ruta vs nombre, `libretro_directory` del cfg); ajustar `RetroArchContract`/`EmulatorLauncher`; añadir prueba JVM de la variante hallada | Prueba JVM nueva en verde + lanzamiento real con imagen y sonido |
+| **S1-5** | Ejecutar la matriz de 6 sistemas y los casos negativos | P1 | S1-3 | `scripts/test-matrix.ps1 -Execute`; captura por sistema; provocar núcleo ausente, nombre inválido, override por juego | `diagnostics/system-matrix-report.md/.json` con 6 filas y 4 casos negativos, cada fila con evidencia o «no jugable» |
+| **S1-6** | Ejecutar el benchmark R1 | P1 | S1-3 | 30 min por sistema (5 de calentamiento), 6 muestras del overlay, `dumpsys battery` por muestra, `bench-<fecha>-<sistema>-r1.json`, luego `aggregate-benchmarks.ps1` | `bench-summary.md` con FPS medio, p50/p95/p99, frames perdidos, temperatura y % batería/hora por sistema |
+| **S1-7** | Ejecutar las pruebas instrumentadas | P1 | S1-1 | `adb install -r app-debug-androidTest.apk`; `am instrument` para las 4 clases (9 métodos) | 9/9 en verde con salida real de `am instrument` adjunta |
+| **S1-8** | Verificar en pantalla el aviso y el botón de núcleo | P2 | S1-1 | Abrir juego con núcleo `UNVERIFIED`; capturar diálogo; probar «Abrir igualmente» y su no repetición; abrir Ajustes → «Comprobar núcleo NES» | Capturas del diálogo y del estado del botón; `core_ack_unverified_fceumm…` presente en preferencias |
+| **S1-9** | Cerrar el sprint documentalmente | P1 | S1-3…S1-7 | Actualizar `PROJECT_MASTER` §7, `README` §5 y `SYSTEM_TEST_MATRIX` §2 con resultados reales | Cada criterio del Sprint 1 marcado OK/NO con su evidencia, o reconversión explícita del alcance |
+
+**Recomendación:** el Sprint 1 no se cierra con documentación; se cierra con un juego en pantalla. El camino corto es S1-1 → S1-2 → S1-3. Si S1-3 demuestra que RetroArch 1.22.2 no carga NES con el driver GL en este dispositivo, hay que decidir en el propio sprint si el objetivo cambia a «lanzamiento delegado al menú de RetroArch» (con la app mostrando instrucciones) — pero eso es una decisión de alcance que debe quedar escrita, no un silencio.
+
+---
+
+## 4. Sprint 1.1 — Corrección de la biblioteca (sub-sprint)
+
+`████████████████░░░░` **79,5 ≈ 80 %** · restante 20 %
+No se suma al Sprint 1 para no contar dos veces; se informa aparte por ser un incremento con criterios propios.
+
+| Criterio | Peso | Avance | Aporte | Evidencia / falta |
+|---|---|---|---|---|
+| Escaneo recupera la ROM, con estados de fallo distintos | 15 % | 100 % | 15,0 | `RomScanner.kt` (`ScanStatus`, `RejectReason`) + 17 pruebas `LibraryScanTest` + `SCAN_END READY accepted=3` real |
+| Indicador de escaneo, totales visibles/detectados, franja de filtros | 15 % | 100 % | 15,0 | Captura `01`: «1 de 3 juegos visibles», «Filtros activos: sistema NES» |
+| «Actualizar biblioteca» | 10 % | 100 % | 10,0 | `SCAN_START`/`SCAN_END` nuevos por apertura (PID 15211 y 17701) |
+| Pulsaciones restantes («Todos», búsqueda, «Restablecer filtros», diagnóstico en pantalla) | 15 % | 30 % | 4,5 | Cubierto en JVM; en dispositivo **nunca** pulsado (MIUI bloquea input) |
+| `scripts/diagnose-library.ps1` con evidencia real | 10 % | 100 % | 10,0 | Informe con dispositivo, conclusión automática correcta y defecto de `-t` corregido |
+| 55 pruebas JVM | 15 % | 100 % | 15,0 | Ejecutadas 2026-12-05: 55/55, 0 fallos |
+| Pruebas instrumentadas de biblioteca | 10 % | 0 % | 0,0 | `LibraryScanInstrumentedTest` compila, **nunca ejecutada** |
+| APK 0.2.1 instalado y prefs conservadas | 10 % | 100 % | 10,0 | `versionCode=3` confirmado con `dumpsys`; `rom_root`, `scan_depth`, `core_NES`, filtros presentes |
+| **Total** | 100 % | — | **79,5 ≈ 80 %** | |
+
+**Tareas pendientes**
+
+| ID | Tarea | Prioridad | Depende de | Actividades | Criterio de aceptación |
+|---|---|---|---|---|---|
+| **S1.1-1** | Cerrar la aceptación táctil de la biblioteca | P0 | S1-1 | Seguir `docs/MIUI_ACCEPTANCE_GUIDE.md` §3 pasos 2–6; capturas `10`–`12` | «Todos» = 3 de 3; «zelda» = mensaje de resultados ocultos; «Restablecer» vuelve a 3; Ajustes muestra `READY · aceptados 3` |
+| **S1.1-2** | Ejecutar `LibraryScanInstrumentedTest` | P1 | S1-1 | Instalar APK de test; `am instrument -e class …LibraryScanInstrumentedTest` | 2/2 en verde contra la lista real de ROMs |
+| **S1.1-3** | Corregir la codificación de `diagnose-library.ps1` | P2 | — | El informe sale con mojibake (`â€”`): escribir con `-Encoding UTF8` sin BOM o leer con codificación explícita | `library-report.md` con acentos correctos; `[Parser]::ParseFile` sigue OK |
+| **S1.1-4** | Registrar la aceptación formal del incremento | P2 | S1.1-1, S1.1-2 | Añadir sección final a `sprint1-library-fix-evidence.md` | Documento con los 4 pendientes cerrados o marcados como no aplicables con motivo |
+
+---
+
+## 5. Sprint 2 — Decisión go/no-go para desbloquear
+
+`██░░░░░░░░░░░░░░░░░░` **10 %** · restante 90 %
+
+**Objetivo:** decidir con datos si vale la pena desbloquear el bootloader e instalar LineageOS comunitario. Los siete criterios obligatorios están en `FEASIBILITY_REPORT.md` §6.
+
+| # | Criterio de la puerta | Estado | Evidencia |
+|---|---|---|---|
+| 1 | 60 FPS estables 30 min en NES/SNES/GBA/PS1, p95 < 20 ms | **0 %** | No existe ningún `bench-*.json` |
+| 2 | 7 días de uso sin cuelgues ni reinicios, temperatura estable | **0 %** | No hay registro de estabilidad |
+| 3 | Identidad confirmada por script | **100 %** | `device-report.md` |
+| 4 | Build candidata con URL, SHA-256, maintainer, fecha | **0 %** | `research/LINEAGEOS.md` documenta árboles, no una build con hash |
+| 5 | Recuperación probada (firmware fastboot + BROM/SP Flash + backup `persist`/`nvram`/boot) | **≈ 25 %** | `RECOVERY_PLAN.md` escrito y **no ejecutado**; `firmware/` vacío; sin backups |
+| 6 | Unidad de repuesto o presupuesto aceptado | **NO VERIFICABLE** | Depende del usuario |
+| 7 | Aceptación explícita de garantía/DRM/roturas | **NO VERIFICABLE** | Sin constancia |
+
+**Tareas pendientes**
+
+| ID | Tarea | Prioridad | Depende de | Actividades | Criterio de aceptación |
+|---|---|---|---|---|---|
+| **S2-1** | Convertir el benchmark en análisis | P0 | S1-6 | Poblar `bench-summary.md`; clasificar cada sistema Apto / Apto con ajustes / No apto; anexarlo a `FEASIBILITY_REPORT.md` §6 | Tabla de 9 sistemas con corrida que respalda cada veredicto; ningún «apto» sin overlay |
+| **S2-2** | Medir estabilidad de 7 días | P0 | S1-3 | Uso diario normal; registrar cuelgues/ANR/reinicios y temperatura; `logcat` de incidentes | 7 días consecutivos sin cuelgue ni reinicio, con bitácora fechada |
+| **S2-3** | Asegurar la recuperación antes de cualquier unlock | P0 | Usuario | Descargar el fastboot oficial de `selene` y su hash a `firmware/`; ejecutar y **restaurar** un backup de prueba; documentar BROM/SP Flash | `firmware/` con paquete + SHA-256; restauración probada al menos una vez y registrada |
+| **S2-4** | Elegir build candidata verificable | P1 | S2-3 | Fijar URL, SHA-256, maintainer, fecha y funciones reportadas de una build `selene` | Ficha de build en `research/LINEAGEOS.md` con los cinco campos y la fecha de verificación |
+| **S2-5** | Actualizar la evaluación de riesgos con datos medidos | P1 | S2-1, S2-2 | Recalcular R01/R03/R11/R20 con las mediciones; añadir riesgos nuevos observados | `RISK_ASSESSMENT.md` con fecha de Sprint 2 y riesgos puntuados sobre evidencia |
+| **S2-6** | Documento de decisión go/no-go | P0 | S2-1…S2-5 | Redactar la decisión con criterios, datos y firma del usuario; actualizar `FEASIBILITY_REPORT.md` y `PROJECT_MASTER.md` §7 | Decisión escrita, con cada uno de los 7 criterios marcado y fecha; si es no-go, Fase 1 se declara producto final |
+
+**Recomendación:** el Sprint 2 no puede arrancar en serio hasta que exista una ROM jugable. Su primera tarea real (S2-1) consume los datos del Sprint 1; por eso el orden correcto es cerrar S1-3 y S1-6 antes de abrir S2.
+
+---
+
+## 6. Sprint 3 — Build Android personalizada (si go)
+
+`░░░░░░░░░░░░░░░░░░░░` **0 %** · restante 100 %
+Bloqueado por la compuerta del Sprint 2. No hay ninguna actividad ejecutada: ni build descargada, ni backup, ni desbloqueo (correcto: el proyecto prohíbe escrituras hasta el go).
+
+**Tareas pendientes (todas P0 cuando se autorice)**
+
+| ID | Tarea | Depende de | Criterio de aceptación |
+|---|---|---|---|
+| S3-1 | Verificar la build candidata (hash, maintainer, funciones) y su recovery | S2-4 | SHA-256 coincide; recovery arranca |
+| S3-2 | Backup completo (datos, `persist`, `nvram`, boot original) y restauración de prueba | S2-3 | Backup restaurado con éxito al menos una vez |
+| S3-3 | Desbloqueo oficial del bootloader | S2-6 (go) | `ro.boot.flash.locked=0`, datos de usuario advertidos y aceptados |
+| S3-4 | Instalar LineageOS + recuperar arranque si falla | S3-1…S3-3 | Sistema arranca y pasa 24 h de uso sin cuelgues |
+| S3-5 | Launcher como HOME + modo kiosco (`LOCK_TASK`/device owner) | S3-4 | Arranque directo a BYNEX; salida solo por PIN/adb |
+| S3-6 | Perfil de arranque y almacenamiento (microSD) | S3-5 | ROMs en microSD y biblioteca completa tras reinicio |
+| S3-7 | Reversión reproducible documentada | S3-4 | Volver a MIUI siguiendo el runbook, probado una vez |
+
+**Nota de alcance:** la licencia del launcher (GPLv3 o Apache-2.0) sigue **sin decidir** y es requisito para distribuir cualquier build. Debe resolverse antes de S3-5, no después.
+
+---
+
+## 7. Sprint 4 — Exploración mainline (opcional)
+
+`░░░░░░░░░░░░░░░░░░░░` **0 %** · restante 100 %
+Solo existe la investigación previa (`research/POSTMARKETOS.md`): `mt6768-mainline` está activo pero no publica port para `selene`, y audio/WiFi/BT/suspensión siguen rotos en mainline. No hay evaluación formal ni criterio de salida ejecutado. Recomendación: mantenerlo congelado; no consume valor mientras la Fase 1 no esté cerrada.
+
+---
+
+## 8. Pendientes transversales (no pertenecen a un sprint, bloquean la credibilidad del avance)
+
+| ID | Ítem | Prioridad | Por qué |
+|---|---|---|---|
+| **G-1** | Versionar el trabajo del Sprint 1 | **P0** | 78 rutas sin commit. Un `git clean` o un cambio de equipo borra las correcciones, los tests y las capturas que sustentan los porcentajes |
+| **G-2** | Decidir e incluir `LICENSE` | P1 | Requisito FOSS del proyecto; el README lo declara pendiente y sin él no se puede distribuir |
+| **G-3** | Añadir CI mínimo (`testDebugUnitTest`) | P2 | Hoy el «55/55» depende de una ejecución manual; un workflow lo convierte en verificable en cada push |
+| **G-4** | Unificar el relato de versiones/sprints | P2 | Coexisten «Sprint 1.1», 0.2.1/0.2.2/0.2.3 y un `README` que dice 55 pruebas con 9 instrumentadas sin ejecutar; conviene una sola tabla de versiones con su estado |
+
+---
+
+## 9. Próximos pasos, en orden
+
+1. **G-1** — commit del Sprint 1 y sus evidencias (antes de tocar nada más).
+2. **S1-1 / S1.1-1** — sesión con el teléfono desbloqueado y «Depurar USB (Ajustes de seguridad)» activo: cierra de golpe la aceptación de UI de la biblioteca y habilita las pruebas instrumentadas.
+3. **S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch (núcleo instalado + visor de registro). Es el único bloqueo del Sprint 1 y de todo el proyecto.
+4. **S1-5 / S1-6** — matriz de sistemas y benchmark R1 en cuanto haya un juego en pantalla.
+5. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
+
+**Lectura honesta del estado:** la ingeniería del launcher va por delante del objetivo del sprint. Hay correcciones reales, verificadas en el dispositivo y con pruebas; lo que falta es la validación de producto (un juego funcionando y números de rendimiento). Con el criterio actual, **el Sprint 1 no puede declararse completado**, y el proyecto no está en condiciones de abrir el Sprint 2.

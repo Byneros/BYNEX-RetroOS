@@ -1,0 +1,108 @@
+﻿{
+    "scriptVersion":  "1.0.0",
+    "generatedAt":  "2026-11-25T15:16:34.4471847-05:00",
+    "device":  {
+                   "model":  "21061119AL",
+                   "codename":  "selene",
+                   "android":  "13",
+                   "sdk":  "33",
+                   "abi":  "arm64-v8a"
+               },
+    "contract":  {
+                     "activity":  "com.retroarch.browser.retroactivity.RetroActivityFuture",
+                     "package":  "com.retroarch",
+                     "romPath":  "/storage/emulated/0/BYNEX/ROMs/nes/Spacegulls-1.1.nes",
+                     "corePath":  "/data/user/0/com.retroarch/cores/fceumm_libretro_android.so",
+                     "extras":  [
+                                    "ROM",
+                                    "LIBRETRO"
+                                ]
+                 },
+    "emulators":  [
+                      {
+                          "packageName":  "com.retroarch",
+                          "versionName":  "1.22.2",
+                          "versionCode":  "1597177398"
+                      }
+                  ],
+    "checks":  [
+                   {
+                       "id":  "retroarch_installed",
+                       "status":  "ok",
+                       "detail":  "com.retroarch 1.22.2"
+                   },
+                   {
+                       "id":  "activity_exported",
+                       "status":  "ok",
+                       "detail":  "priority=0 preferredOrder=0 match=0x0 specificIndex=-1 isDefault=false\r\ncom.retroarch/.browser.retroactivity.RetroActivityFuture"
+                   },
+                   {
+                       "id":  "core_path_absolute",
+                       "status":  "ok",
+                       "detail":  "/data/user/0/com.retroarch/cores/fceumm_libretro_android.so"
+                   },
+                   {
+                       "id":  "core_path_not_data_data",
+                       "status":  "ok",
+                       "detail":  "correcto"
+                   },
+                   {
+                       "id":  "rom_path_absolute",
+                       "status":  "ok",
+                       "detail":  "/storage/emulated/0/BYNEX/ROMs/nes/Spacegulls-1.1.nes"
+                   },
+                   {
+                       "id":  "rom_exists",
+                       "status":  "ok",
+                       "detail":  "-rw-rw---- 1 root everybody 65552 2026-11-24 15:43 /storage/emulated/0/BYNEX/ROMs/nes/Spacegulls-1.1.nes"
+                   },
+                   {
+                       "id":  "cores_dir_readable_by_shell",
+                       "status":  "info",
+                       "detail":  "Almacenamiento privado de RetroArch: no legible sin root (esperado)"
+                   },
+                   {
+                       "id":  "cores_dir_readable_by_run_as",
+                       "status":  "info",
+                       "detail":  "run-as no disponible (build no depurable): no se puede verificar sin root"
+                   },
+                   {
+                       "id":  "fceumm_installed",
+                       "status":  "info",
+                       "detail":  "no verificable desde ADB"
+                   },
+                   {
+                       "id":  "intent_delivered",
+                       "status":  "ok",
+                       "detail":  "Starting: Intent { cmp=com.retroarch/.browser.retroactivity.RetroActivityFuture (has extras) }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: com.retroarch/.browser.retroactivity.RetroActivityFuture\r\nTotalTime: 402\r\nWaitTime: 406\r\nComplete"
+                   },
+                   {
+                       "id":  "retroarch_in_foreground",
+                       "status":  "ok",
+                       "detail":  "topResumedActivity=ActivityRecord{1bedeac u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t42}"
+                   },
+                   {
+                       "id":  "core_loaded",
+                       "status":  "fail",
+                       "detail":  "Sin lineas RetroArch en el logcat: no se puede afirmar que el nucleo o el contenido cargaran."
+                   },
+                   {
+                       "id":  "retroarch_logcat",
+                       "status":  "warn",
+                       "detail":  "sin lineas RetroArch: no se puede verificar la carga del nucleo"
+                   }
+               ],
+    "launchTest":  {
+                       "requested":  true,
+                       "intentSent":  true,
+                       "topActivity":  "topResumedActivity=ActivityRecord{1bedeac u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t42}",
+                       "findings":  [
+                                        "Sin lineas RetroArch en el logcat: no se puede afirmar que el nucleo o el contenido cargaran."
+                                    ]
+                   },
+    "notes":  [
+                  "Diagnostico de solo lectura salvo -LaunchTest, que requiere autorizacion.",
+                  "No se registran datos personales ni el numero de serie.",
+                  "Un Intent entregado no demuestra que el juego se ejecute: revisar core_loaded."
+              ]
+}

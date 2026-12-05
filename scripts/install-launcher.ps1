@@ -125,8 +125,8 @@ switch ($Action) {
             Write-Host "Paquete no instalado: $Package"
         }
 
-        $home = (& $Adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME) -join "`n"
+        $androidHomeActivity = (& $Adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME) -join "`n"
         Write-Host 'HOME resuelto:'
-        Write-Host $home.Trim()
+        Write-Host $androidHomeActivity.Trim()
     }
 }

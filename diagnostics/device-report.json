@@ -1,0 +1,135 @@
+{
+    "metadata":  {
+                     "tool":  "diagnose-device.ps1",
+                     "version":  "1.0.0",
+                     "mode":  "read-only",
+                     "generated_at":  "2026-11-24T14:48:43-05:00",
+                     "duration_s":  1.3,
+                     "host":  "DESKTOP-7Q10H3N",
+                     "adb_version":  "Android Debug Bridge version 1.0.41 | Version 37.0.3-16887417 | Installed as C:\\Users\\NELSON JULIO\\crewai_ollama\\BYNEX-RetroOS\\.tooling\\android-sdk\\platform-tools\\adb.exe | Running on Windows 10.0.26100",
+                     "adb_path":  "C:\\Users\\NELSON JULIO\\crewai_ollama\\BYNEX-RetroOS\\.tooling\\android-sdk\\platform-tools\\adb.exe",
+                     "serial":  "12f395970505"
+                 },
+    "identity":  {
+                     "ro.product.name":  "selene_global",
+                     "ro.hardware":  "mt6768",
+                     "ro.boot.hardware":  "mt6768",
+                     "ro.product.board":  "selene",
+                     "ro.product.vendor.device":  "selene",
+                     "ro.product.model":  "21061119AL",
+                     "ro.product.cpu.abi":  "arm64-v8a",
+                     "ro.product.device":  "selene",
+                     "ro.product.cpu.abilist":  "arm64-v8a,armeabi-v7a,armeabi",
+                     "ro.product.manufacturer":  "Xiaomi",
+                     "ro.board.platform":  "mt6768",
+                     "ro.product.brand":  "Redmi"
+                 },
+    "system":  {
+                   "ro.miui.ui.version.name":  "V140",
+                   "ro.build.version.security_patch":  "2024-01-01",
+                   "ro.build.type":  "user",
+                   "ro.build.tags":  "release-keys",
+                   "ro.build.version.incremental":  "V14.0.4.0.TKULMCR",
+                   "ro.miui.cust_variant":  "co",
+                   "ro.boot.hwc":  "Global",
+                   "ro.boot.hwlevel":  "MP",
+                   "ro.boot.verifiedbootstate":  "green",
+                   "ro.build.version.sdk":  "33",
+                   "ro.build.version.release":  "13",
+                   "ro.debuggable":  "0",
+                   "ro.boot.flash.locked":  "1",
+                   "ro.boot.slot_suffix":  "_a",
+                   "ro.miui.ui.version.code":  "14",
+                   "ro.miui.region":  "CO",
+                   "ro.build.display.id":  "TP1A.220624.014",
+                   "ro.secure":  "1",
+                   "ro.boot.veritymode":  "enforcing"
+               },
+    "bootloader":  {
+                       "debuggable":  "0",
+                       "selinux":  "Enforcing",
+                       "secure":  "1",
+                       "verified_boot":  "green",
+                       "slot_suffix":  "_a",
+                       "flash_locked":  "1",
+                       "verity_mode":  "enforcing"
+                   },
+    "hardware":  {
+                     "soc":  "MT6769H",
+                     "cpu_cores":  8,
+                     "ram_total_kb":  3798000,
+                     "ram_total_gb":  3.62,
+                     "display_size":  "Physical size: 1080x2400",
+                     "display_density":  "Physical density: 440 Override density: 421"
+                 },
+    "storage":  {
+                    "data":  [
+                                 {
+                                     "filesystem":  "/dev/block/dm-40",
+                                     "size":  "105G",
+                                     "used":  "53G",
+                                     "available":  "51G",
+                                     "use_pct":  "51%",
+                                     "mounted_on":  "/data/user/0"
+                                 }
+                             ],
+                    "external":  [
+                                     {
+                                         "filesystem":  "/dev/fuse",
+                                         "size":  "105G",
+                                         "used":  "53G",
+                                         "available":  "51G",
+                                         "use_pct":  "51%",
+                                         "mounted_on":  "/storage/emulated"
+                                     }
+                                 ],
+                    "other":  [
+                                  {
+                                      "filesystem":  "tmpfs",
+                                      "size":  "1.8G",
+                                      "used":  "0",
+                                      "available":  "1.8G",
+                                      "use_pct":  "0%",
+                                      "mounted_on":  "/storage"
+                                  }
+                              ]
+                },
+    "battery":  {
+                    "level_pct":  "91",
+                    "health_code":  "2",
+                    "health":  "buena",
+                    "status_code":  "2",
+                    "status":  "cargando",
+                    "temperature_c":  34.5,
+                    "voltage_mv":  "4324",
+                    "present":  "true"
+                },
+    "input":  {
+                  "count":  0,
+                  "devices":  [
+
+                              ]
+              },
+    "packages":  {
+                     "total":  372,
+                     "emulators":  [
+
+                                   ]
+                 },
+    "fastboot":  {
+                     "available":  false,
+                     "reason":  "dispositivo no está en fastboot",
+                     "vars":  {
+
+                              }
+                 },
+    "warnings":  [
+
+                 ],
+    "raw":  {
+                "meminfo":  "MemTotal:        3798000 kB\nMemFree:           63688 kB\nMemAvailable:    1359312 kB\nBuffers:            2172 kB\nCached:          1370060 kB\nSwapCached:       406300 kB\nActive:          1855276 kB\nInactive:         911596 kB\nActive(anon):    1032492 kB\nInactive(anon):   380324 kB\nActive(file):     822784 kB\nInactive(file):   531272 kB\nUnevictable:        4940 kB\nMlocked:            4940 kB\nSwapTotal:       4194300 kB\nSwapFree:        3116724 kB\nDirty:              2300 kB\nWriteback:             0 kB\nAnonPages:       1115364 kB\nMapped:           921680 kB\nShmem:             17472 kB\nKReclaimable:      70456 kB\nSlab:             226512 kB\nSReclaimable:      70456 kB\nSUnreclaim:       156056 kB\nKernelStack:       60928 kB\nPageTables:        84276 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\n[... truncado a 30 líneas ...]",
+                "cpuinfo":  "processor\t: 0\nBogoMIPS\t: 26.00\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture: 8\nCPU variant\t: 0x1\nCPU part\t: 0xd05\nCPU revision\t: 0\nprocessor\t: 1\nBogoMIPS\t: 26.00\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture: 8\nCPU variant\t: 0x1\nCPU part\t: 0xd05\nCPU revision\t: 0\nprocessor\t: 2\nBogoMIPS\t: 26.00\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture: 8\nCPU variant\t: 0x1\nCPU part\t: 0xd05\nCPU revision\t: 0\nprocessor\t: 3\nBogoMIPS\t: 26.00\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture: 8\nCPU variant\t: 0x1\nCPU part\t: 0xd05\nCPU revision\t: 0\nprocessor\t: 4\nBogoMIPS\t: 26.00\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture: 8\nCPU variant\t: 0x1\nCPU part\t: 0xd05\nCPU revision\t: 0\n[... truncado a 40 líneas ...]",
+                "battery_dump":  "Current Battery Service state:\n  AC powered: false\n  USB powered: true\n  Wireless powered: false\n  Max charging current: 0\n  Max charging voltage: 0\n  Charge counter: 4464200\n  status: 2\n  health: 2\n  present: true\n  level: 91\n  scale: 100\n  voltage: 4324\n  temperature: 345\n  technology: Li-poly",
+                "input_devices":  ""
+            }
+}

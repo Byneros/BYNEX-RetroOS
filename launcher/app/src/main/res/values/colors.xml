@@ -2,4 +2,6 @@
 <resources>
     <!-- #BDBDBD sobre negro: contraste 11,2:1 (WCAG AA exige 4,5:1). -->
     <color name="text_secondary">#FFBDBDBD</color>
+    <!-- Identidad BYNEX: rosa de acento sobre negro. -->
+    <color name="brand_pink">#FFFF3D7A</color>
 </resources>

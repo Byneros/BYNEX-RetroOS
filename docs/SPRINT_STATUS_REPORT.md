@@ -1,7 +1,7 @@
 # BYNEX Retro OS — Estado real del proyecto por Sprint
 
-**Corte:** 2026-12-05 · **Rama:** `master` · **Último commit:** `cdb9019` (2026-11-24, *Sprint 0: auditoría de viabilidad…*)
-**Base del análisis:** código en `launcher/`, 1 commit registrado, 78 rutas modificadas/sin seguimiento, documentos de `docs/`, `reports/`, `research/` y artefactos de `diagnostics/`.
+**Corte:** 2026-12-05 · **Rama:** `master` · **Último commit:** `4e0dc17` (2026-12-05, *Sprint 1: integración con RetroArch, correcciones de biblioteca y sus evidencias*)
+**Base del análisis:** código en `launcher/`, 2 commits registrados, árbol de trabajo limpio, documentos de `docs/`, `reports/`, `research/` y artefactos de `diagnostics/`.
 **Regla:** un ítem solo se marca cumplido si existe un artefacto, registro o captura en el repositorio. Lo que depende del teléfono físico y no tiene evidencia se marca **NO VERIFICABLE**, no «hecho».
 
 ---
@@ -21,7 +21,7 @@
 **Cómo se calculan los porcentajes (auditable):** cada sprint se descompone en sus criterios de salida tal como están escritos en `docs/PROJECT_MASTER.md` §7, `reports/FEASIBILITY_REPORT.md` §6 y `docs/SYSTEM_TEST_MATRIX.md`. A cada criterio se le asigna un peso según cuánto bloquea el objetivo del sprint, y se le da un avance solo por evidencia existente. Las tablas de cada sección muestran la aritmética, de modo que cualquiera pueda recalcularla o discutir el peso — no la evidencia.
 El avance global usa pesos de fase declarados (S0 20 %, S1 40 %, S2 25 %, S3 10 %, S4 5 %); es un indicador de gestión, no una medida de calidad.
 
-**Regresión respecto a lo que sugieren los documentos:** el trabajo del Sprint 1 **no está versionado**. El único commit del repositorio es el de Sprint 0; los 14 archivos modificados y 28 rutas nuevas (incluidas las correcciones 0.2.1/0.2.2/0.2.3, los cuatro tests instrumentados, los tres informes de diagnóstico y las cinco capturas) viven solo en el árbol de trabajo. Eso no cambia el avance técnico, pero sí el riesgo de perderlo.
+**Estado del versionado (actualizado 2026-12-05):** el trabajo del Sprint 1 ya está **versionado** en `4e0dc17` — 66 archivos, incluidas las correcciones 0.2.1/0.2.2/0.2.3, los cuatro tests instrumentados, los tres informes de diagnóstico, las cinco capturas, el workflow de CI y el bit de ejecución de `launcher/gradlew` (necesario para que el job de Ubuntu arranque el wrapper). El árbol de trabajo queda limpio; G-1 se cierra.
 
 ---
 
@@ -32,7 +32,7 @@ El avance global usa pesos de fase declarados (S0 20 %, S1 40 %, S2 25 %, S3 10 
 | Comprobación | Resultado |
 |---|---|
 | `git log` | 1 solo commit (`cdb9019`, Sprint 0). `git status`: 14 modificados, 28+ sin seguimiento |
-| Suite JVM ejecutada | **55 pruebas, 0 fallos, 0 errores** (`./gradlew testDebugUnitTest --rerun`, 2026-12-05; 8 clases, 55 métodos) |
+| Suite JVM ejecutada | **55 pruebas, 0 fallos, 0 errores** (`./gradlew testDebugUnitTest --rerun-tasks`, confirmado de nuevo el 2026-12-05 sobre `4e0dc17`; 8 clases) |
 | Suite instrumentada por conteo estático | 4 clases, **9 métodos** (`CoreWarningInstrumentedTest` 2, `FileProviderTest` 3, `LibraryScanInstrumentedTest` 2, `RetroArchLaunchIntegrationTest` 2) |
 | APK compilado | `launcher/app/build/outputs/apk/debug/app-debug.apk` = 2 172 364 bytes, 2026-11-25 15:57 |
 | Identidad de versión en código | `versionCode = 5`, `versionName = "0.2.3-core-check"` |
@@ -136,7 +136,7 @@ No se suma al Sprint 1 para no contar dos veces; se informa aparte por ser un in
 |---|---|---|---|---|---|
 | **S1.1-1** | Cerrar la aceptación táctil de la biblioteca | P0 | S1-1 | Seguir `docs/MIUI_ACCEPTANCE_GUIDE.md` §3 pasos 2–6; capturas `10`–`12` | «Todos» = 3 de 3; «zelda» = mensaje de resultados ocultos; «Restablecer» vuelve a 3; Ajustes muestra `READY · aceptados 3` |
 | **S1.1-2** | Ejecutar `LibraryScanInstrumentedTest` | P1 | S1-1 | Instalar APK de test; `am instrument -e class …LibraryScanInstrumentedTest` | 2/2 en verde contra la lista real de ROMs |
-| **S1.1-3** | Corregir la codificación de `diagnose-library.ps1` | P2 | — | El informe sale con mojibake (`â€”`): escribir con `-Encoding UTF8` sin BOM o leer con codificación explícita | `library-report.md` con acentos correctos; `[Parser]::ParseFile` sigue OK |
+| ~~S1.1-3~~ | ~~Corregir la codificación de `diagnose-library.ps1`~~ | — | — | **Cerrado 2026-12-05:** el script ya escribe ASCII en la cabecera; se corrigió el `â€”` del artefacto `library-report.md`, que era mojibake de un informe anterior | Verificado: cabecera `# Informe de diagnostico de biblioteca - BYNEX Retro`, 0 ocurrencias de `â` |
 | **S1.1-4** | Registrar la aceptación formal del incremento | P2 | S1.1-1, S1.1-2 | Añadir sección final a `sprint1-library-fix-evidence.md` | Documento con los 4 pendientes cerrados o marcados como no aplicables con motivo |
 
 ---
@@ -204,19 +204,20 @@ Solo existe la investigación previa (`research/POSTMARKETOS.md`): `mt6768-mainl
 
 | ID | Ítem | Prioridad | Por qué |
 |---|---|---|---|
-| **G-1** | Versionar el trabajo del Sprint 1 | **P0** | 78 rutas sin commit. Un `git clean` o un cambio de equipo borra las correcciones, los tests y las capturas que sustentan los porcentajes |
+| ~~G-1~~ | ~~Versionar el trabajo del Sprint 1~~ | — | **Cerrado 2026-12-05:** commit `4e0dc17` con 66 archivos y árbol limpio |
 | **G-2** | Decidir e incluir `LICENSE` | P1 | Requisito FOSS del proyecto; el README lo declara pendiente y sin él no se puede distribuir |
-| **G-3** | Añadir CI mínimo (`testDebugUnitTest`) | P2 | Hoy el «55/55» depende de una ejecución manual; un workflow lo convierte en verificable en cada push |
+| ~~G-3~~ | ~~Añadir CI mínimo (`testDebugUnitTest`)~~ | — | **Cerrado 2026-12-05:** `.github/workflows/android-unit-tests.yml` (push/PR/manual, JDK 17, reporte como artefacto) y `gradlew` en modo `100755`. Pendiente de ver solo la primera ejecución real en GitHub Actions |
 | **G-4** | Unificar el relato de versiones/sprints | P2 | Coexisten «Sprint 1.1», 0.2.1/0.2.2/0.2.3 y un `README` que dice 55 pruebas con 9 instrumentadas sin ejecutar; conviene una sola tabla de versiones con su estado |
 
 ---
 
 ## 9. Próximos pasos, en orden
 
-1. **G-1** — commit del Sprint 1 y sus evidencias (antes de tocar nada más).
-2. **S1-1 / S1.1-1** — sesión con el teléfono desbloqueado y «Depurar USB (Ajustes de seguridad)» activo: cierra de golpe la aceptación de UI de la biblioteca y habilita las pruebas instrumentadas.
-3. **S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch (núcleo instalado + visor de registro). Es el único bloqueo del Sprint 1 y de todo el proyecto.
-4. **S1-5 / S1-6** — matriz de sistemas y benchmark R1 en cuanto haya un juego en pantalla.
-5. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
+1. ~~**G-1** — commit del Sprint 1 y sus evidencias.~~ Hecho en `4e0dc17`.
+2. **G-2** — decidir la licencia (GPLv3 o Apache-2.0) y añadir `LICENSE`; es requisito para distribuir y para S3-5.
+3. **S1-1 / S1.1-1** — sesión con el teléfono desbloqueado y «Depurar USB (Ajustes de seguridad)» activo: cierra de golpe la aceptación de UI de la biblioteca y habilita las pruebas instrumentadas.
+4. **S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch (núcleo instalado + visor de registro). Es el único bloqueo del Sprint 1 y de todo el proyecto.
+5. **S1-5 / S1-6** — matriz de sistemas y benchmark R1 en cuanto haya un juego en pantalla.
+6. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
 
 **Lectura honesta del estado:** la ingeniería del launcher va por delante del objetivo del sprint. Hay correcciones reales, verificadas en el dispositivo y con pruebas; lo que falta es la validación de producto (un juego funcionando y números de rendimiento). Con el criterio actual, **el Sprint 1 no puede declararse completado**, y el proyecto no está en condiciones de abrir el Sprint 2.

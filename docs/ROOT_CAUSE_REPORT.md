@@ -88,7 +88,37 @@ Por eso ahora se distinguen `INTENT_SENT`, `EMULATOR_OPENED`, `RUN_UNCONFIRMED` 
 7. Pruebas unitarias del contrato y prueba instrumentada contra el RetroArch
    instalado.
 
-## 7. Lo que este informe NO afirma
+## 7. Addendum 2026-12-07 — segunda causa raíz, medida en el dispositivo
+
+La corrección del nombre del núcleo era necesaria pero **no suficiente**. Con
+`LIBRETRO` ya en forma de ruta absoluta y FCEUmm instalado, el Intent seguía
+dejando la ventana en negro.
+
+**Causa:** RetroArch 1.22.2 no solicita permisos de almacenamiento (solo
+`INTERNET`, `VIBRATE`, servicios en primer plano y su permiso propio). En
+Android 11+ únicamente lee contenido por SAF, con una concesión por carpeta que
+el usuario otorga en su propio selector. Una ruta `/storage/emulated/0/…` en el
+extra `ROM` no es accesible para él.
+
+**Comprobado en `selene`:**
+
+| `ROM` enviado | Resultado |
+|---|---|
+| `/storage/emulated/0/BYNEX/ROMs/nes/Spacegulls-1.1.nes` | pantalla negra |
+| `saf://content:%2F%2F…tree%2Fprimary%253ABYNEX%252FROMs%252Fnes/Spacegulls-1.1.nes` | juego en pantalla |
+| raíz SAF padre `primary:BYNEX/ROMs` o `primary:` | pantalla negra (la concesión es por carpeta) |
+
+**Corrección:** `RetroArchSaf` lee las raíces concedidas desde las listas de
+reproducción de RetroArch (legibles en `Android/media/com.retroarch/RetroArch/playlists`)
+y envía la ROM como `saf://`. Si no hay raíz que la cubra, BYNEX conserva la
+ruta absoluta pero avisa al usuario. Evidencia completa en
+`diagnostics/saf-launch-evidence-2026-12-07.md`.
+
+**Límite honesto:** la concesión se otorga por carpeta. Cada carpeta de sistema
+de `BYNEX/ROMs` debe abrirse una vez en RetroArch para que el lanzamiento
+automático funcione sin aviso.
+
+## 8. Lo que este informe NO afirma
 
 - No se dispone del logcat del fallo original, solo del síntoma y del código.
 - **No se ha validado físicamente** que Spacegulls ya se ejecute con imagen y

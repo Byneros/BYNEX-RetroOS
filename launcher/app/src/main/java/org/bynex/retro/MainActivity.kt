@@ -499,6 +499,11 @@ class MainActivity : Activity() {
                 store.recordPlayed(rom.file.absolutePath)
                 val attempt = report.toAttempt(rom)
                 LaunchLog.onIntentSent(this, attempt)
+                if (report.emulatorId == RetroArchAdapter.id && !report.romSaf) {
+                    // Sin concesión SAF, RetroArch 1.22.2 no puede abrir la ruta
+                    // y deja la ventana en negro; se explica cómo habilitarla.
+                    Toast.makeText(this, R.string.saf_access_missing, Toast.LENGTH_LONG).show()
+                }
                 if (!report.direct) {
                     Toast.makeText(
                         this,

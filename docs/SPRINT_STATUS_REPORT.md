@@ -11,7 +11,7 @@
 | Sprint | Objetivo | Avance | Restante | Barra | Estado |
 |---|---|---|---|---|---|
 | **Sprint 0** | Auditoría de viabilidad y esqueleto del launcher | **100 %** | 0 % | `████████████████████` | Cerrado en entregables (firma no verificable) |
-| **Sprint 1** | Medición real + lanzamiento funcional en RetroArch | **43 %** | 57 % | `█████████░░░░░░░░░░░` | Abierto, criterio central NO cumplido |
+| **Sprint 1** | Medición real + lanzamiento funcional en RetroArch | **56 %** | 44 % | `███████████░░░░░░░░░` | Abierto; NES jugable, faltan controles, matriz y benchmark |
 | **Sprint 1.1** | Corrección de la biblioteca (sub-sprint de 1) | **80 %** | 20 % | `████████████████░░░░` | Abierto, aceptación de UI parcial |
 | **Sprint 2** | Decisión go/no-go para desbloquear | **10 %** | 90 % | `██░░░░░░░░░░░░░░░░░░` | Abierto, sin medición |
 | **Sprint 3** | Build Android personalizada (si go) | **0 %** | 100 % | `░░░░░░░░░░░░░░░░░░░░` | Bloqueado por Sprint 2 |
@@ -20,6 +20,29 @@
 
 **Cómo se calculan los porcentajes (auditable):** cada sprint se descompone en sus criterios de salida tal como están escritos en `docs/PROJECT_MASTER.md` §7, `reports/FEASIBILITY_REPORT.md` §6 y `docs/SYSTEM_TEST_MATRIX.md`. A cada criterio se le asigna un peso según cuánto bloquea el objetivo del sprint, y se le da un avance solo por evidencia existente. Las tablas de cada sección muestran la aritmética, de modo que cualquiera pueda recalcularla o discutir el peso — no la evidencia.
 El avance global usa pesos de fase declarados (S0 20 %, S1 40 %, S2 25 %, S3 10 %, S4 5 %); es un indicador de gestión, no una medida de calidad.
+
+### Actualización 2026-12-07 — bloqueo de Spacegulls resuelto
+
+Con el Redmi 10 conectado por ADB se reprodujo el fallo y se encontró una
+**segunda causa raíz**: RetroArch 1.22.2 no solicita permisos de almacenamiento,
+así que solo abre contenido por SAF. Una ruta `/storage/emulated/0/…` en `ROM`
+produce pantalla negra; la misma ROM como `saf://…` se ejecuta.
+
+Corrección en `0.2.4-saf` (versionCode 6): `RetroArchSaf` descubre las carpetas
+concedidas en las listas de RetroArch y envía la ruta SAF; `EmulatorLauncher`
+prefiere SAF y avisa si no hay concesión.
+
+Verificado en el dispositivo: suite JVM **66/66**, instrumentadas del arreglo
+**2/2**, juego en pantalla (`diagnostics/screens/15-bynex-saf-launch.png`) y
+audio activo de RetroArch (`dumpsys audio`, `state:started`).
+
+**Recálculo del Sprint 1:** contrato 90 % (13,5) + lanzamiento jugable 70 %
+(17,5) en lugar de 12,8 + 5,0 → **56 %**. No se sube más porque controles,
+regreso con Atrás de esta sesión, matriz de sistemas y benchmark siguen sin
+evidencia.
+
+**Límite nuevo:** la concesión SAF es por carpeta. `nes` ya está concedida; el
+resto de sistemas necesita abrir su carpeta una vez en RetroArch.
 
 **Estado del versionado (actualizado 2026-12-05):** el trabajo del Sprint 1 ya está **versionado** en `4e0dc17` — 66 archivos, incluidas las correcciones 0.2.1/0.2.2/0.2.3, los cuatro tests instrumentados, los tres informes de diagnóstico, las cinco capturas, el workflow de CI y el bit de ejecución de `launcher/gradlew` (necesario para que el job de Ubuntu arranque el wrapper). El árbol de trabajo queda limpio; G-1 se cierra.
 
@@ -79,21 +102,21 @@ El avance global usa pesos de fase declarados (S0 20 %, S1 40 %, S2 25 %, S3 10 
 
 ## 3. Sprint 1 — Medición real y lanzamiento funcional
 
-`█████████░░░░░░░░░░░` **43 %** · restante 57 %
+`███████████░░░░░░░░░` **56 %** · restante 44 %
 
 | Criterio de salida | Peso | Avance | Aporte | Evidencia / falta |
 |---|---|---|---|---|
 | Identidad y hardware confirmados por script | 10 % | 100 % | 10,0 | `diagnostics/device-report.md` (21061119AL, selene, MT6769H, 3,62 GB, Android 13, bootloader bloqueado, slot `_a`) |
 | Biblioteca y filtro NES verificados en el dispositivo | 15 % | 90 % | 13,5 | `SCAN_END READY accepted=3` + captura `01`; faltan «Todos», búsqueda, «Restablecer filtros» y diagnóstico en pantalla |
-| Contrato RetroArch + aviso/comprobación de núcleo | 15 % | 85 % | 12,8 | Intent entregado, 7+4 pruebas, código 0.2.2/0.2.3; falta diálogo real y confirmación del núcleo |
-| **Lanzamiento jugable de Spacegulls** | 25 % | 20 % | 5,0 | Solo «regreso a BYNEX» OK (verificado). Imagen, sonido y controles: **NO** |
+| Contrato RetroArch + aviso/comprobación de núcleo | 15 % | 90 % | 13,5 | Causa raíz de la pantalla negra resuelta con SAF y probada en el dispositivo (2/2 instrumentadas); falta ver el diálogo de núcleo en pantalla |
+| **Lanzamiento jugable de Spacegulls** | 25 % | 70 % | 17,5 | Imagen y audio verificados el 2026-12-07 (`diagnostics/saf-launch-evidence-2026-12-07.md`); controles **NO** verificables (MIUI bloquea `input`); regreso ya verificado antes |
 | Matriz NES/SNES/GB/GBA/MD/PS1 + casos negativos | 15 % | 10 % | 1,5 | Matriz definida; 1 intento NES fallido; sin `system-matrix-report` |
 | Benchmark FPS/frametime/térmica/autonomía | 20 % | 0 % | 0,0 | Solo el protocolo y la plantilla; **cero corridas** |
-| **Total** | 100 % | — | **42,8 ≈ 43 %** | |
+| **Total** | 100 % | — | **56,0 ≈ 56 %** | |
 
 **Lo cumplido, con evidencia:** identidad/hardware; biblioteca operativa; contrato de Intent correcto (activity exportada, rutas absolutas, extras entregados, RetroArch en primer plano); retorno a BYNEX; 55 pruebas JVM ejecutadas (55/55, 2026-12-05); APK 0.2.3 compilado e instalado.
 
-**Lo NO cumplido, con evidencia:** el criterio central —«Spacegulls sin pantalla negra»— falla. Pantalla negra ≥25 s con `Status: ok / LaunchState: COLD`, RetroArch vivo y en primer plano, en cuatro variantes de `LIBRETRO` (ruta absoluta, nombre de archivo, nombre corto y repetición tras instalar FCEUmm). RetroArch abierto sin ROM sí muestra su menú («1.22.2 - Sin núcleo»), lo que descarta un fallo de vídeo general. `retroarch-report.md` marca `core_loaded: fail` porque no hay líneas de RetroArch en el logcat.
+**Estado del criterio central (actualizado 2026-12-07):** la pantalla negra se reprodujo y se explicó. No era el núcleo ni el driver de vídeo: RetroArch 1.22.2 no tiene permisos de almacenamiento y solo abre contenido por SAF. Con `ROM=saf://…` el juego se ejecuta y se ve en pantalla; con la ruta absoluta, no. Ver `diagnostics/saf-launch-evidence-2026-12-07.md`. Queda pendiente la confirmación táctil de controles y el resto de sistemas.
 
 ### Tareas pendientes del Sprint 1
 
@@ -107,9 +130,11 @@ El avance global usa pesos de fase declarados (S0 20 %, S1 40 %, S2 25 %, S3 10 
 | **S1-6** | Ejecutar el benchmark R1 | P1 | S1-3 | 30 min por sistema (5 de calentamiento), 6 muestras del overlay, `dumpsys battery` por muestra, `bench-<fecha>-<sistema>-r1.json`, luego `aggregate-benchmarks.ps1` | `bench-summary.md` con FPS medio, p50/p95/p99, frames perdidos, temperatura y % batería/hora por sistema |
 | **S1-7** | Ejecutar las pruebas instrumentadas | P1 | S1-1 | `adb install -r app-debug-androidTest.apk`; `am instrument` para las 4 clases (9 métodos) | 9/9 en verde con salida real de `am instrument` adjunta |
 | **S1-8** | Verificar en pantalla el aviso y el botón de núcleo | P2 | S1-1 | Abrir juego con núcleo `UNVERIFIED`; capturar diálogo; probar «Abrir igualmente» y su no repetición; abrir Ajustes → «Comprobar núcleo NES» | Capturas del diálogo y del estado del botón; `core_ack_unverified_fceumm…` presente en preferencias |
-| **S1-9** | Cerrar el sprint documentalmente | P1 | S1-3…S1-7 | Actualizar `PROJECT_MASTER` §7, `README` §5 y `SYSTEM_TEST_MATRIX` §2 con resultados reales | Cada criterio del Sprint 1 marcado OK/NO con su evidencia, o reconversión explícita del alcance |
+| **S1-9** | Cerrar el sprint documentalmente | P1 | S1-10, S1-11, S1-3…S1-7 | Actualizar `PROJECT_MASTER` §7, `README` §5 y `SYSTEM_TEST_MATRIX` §2 con resultados reales | Cada criterio del Sprint 1 marcado OK/NO con su evidencia, o reconversión explícita del alcance |
+| **S1-10** | Verificar controles táctiles en pantalla | P0 | S1-1 (o pulsación manual) | Abrir Spacegulls desde BYNEX y pulsar Start, dirección y botones; capturar cada estado | Imagen que avance de título a juego y respuesta visible a una pulsación |
+| **S1-11** | Conceder SAF a las carpetas restantes | P1 | Acceso manual a RetroArch | Abrir una ROM de cada sistema desde RetroArch → Cargar contenido (una vez por carpeta); repetir el lanzamiento desde BYNEX | Las 6 filas de la matriz lanzan sin aviso de SAF y sin pantalla negra |
 
-**Recomendación:** el Sprint 1 no se cierra con documentación; se cierra con un juego en pantalla. El camino corto es S1-1 → S1-2 → S1-3. Si S1-3 demuestra que RetroArch 1.22.2 no carga NES con el driver GL en este dispositivo, hay que decidir en el propio sprint si el objetivo cambia a «lanzamiento delegado al menú de RetroArch» (con la app mostrando instrucciones) — pero eso es una decisión de alcance que debe quedar escrita, no un silencio.
+**Recomendación:** el camino a S1-9 ya no pasa por diagnosticar el negro, sino por S1-10 (confirmar controles con una pulsación humana o `Depurar USB (Ajustes de seguridad)`), S1-11 (conceder SAF a las carpetas restantes), S1-5 (matriz) y S1-6 (benchmark). S1-2/S1-3/S1-4 quedan cerrados con la evidencia del 2026-12-07.
 
 ---
 
@@ -210,6 +235,29 @@ Solo existe la investigación previa (`research/POSTMARKETOS.md`): `mt6768-mainl
 | **G-4** | Unificar el relato de versiones/sprints | P2 | Coexisten «Sprint 1.1», 0.2.1/0.2.2/0.2.3 y un `README` que dice 55 pruebas con 9 instrumentadas sin ejecutar; conviene una sola tabla de versiones con su estado |
 
 ---
+
+## 8.1 BYNEX Game Center — sprints propuestos (no iniciados)
+
+La ampliación del prompt maestro (§28–46) pide un centro de juegos con
+búsqueda, proveedores, descargas, validación, instalación y ejecución. **No se
+ha implementado nada de esto todavía** y no se ha integrado ningún proveedor:
+no hay permisos, licencias ni APIs verificadas en el repositorio, y el prompt
+prohíbe inventarlos. Se propone el siguiente orden, sin alterar los sprints
+0–4:
+
+| Sprint | Alcance | Depende de | Criterio de salida |
+|---|---|---|---|
+| **GC-0** | Contrato `GameProvider` + catálogo unificado + búsqueda/filtros/paginación local, con pruebas JVM | — | Proveedor local/JSON con licencia declarada, búsqueda y deduplicación probadas |
+| **GC-1** | Validación y clasificación: extensión + firma de archivo, CUE/BIN y multidisco, rechazo de ejecutables, ZIP seguro (Zip Slip, bombas) | GC-0 | Pruebas JVM de archivos hostiles y sets multifichero |
+| **GC-2** | BYNEX Download Manager (DownloadManager/WorkManager), cola, pausa/reanudación, estado persistente, estructura `Downloads/` | GC-1 | Descarga de un juego autorizado con pausa, reanudación y hash verificado |
+| **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | Flujo buscar → descargar → clasificar → instalar sin PC |
+| **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | Datos de 0.2.x conservados tras migrar |
+| **GC-5** | Proveedores en línea, uno a uno, con condiciones de uso y API verificadas | GC-0, GC-4 | Ficha por proveedor con URL oficial, licencia y límite de peticiones |
+| **GC-6** | Interfaz Game Center + integración con RetroArch/BIOS | GC-3, GC-5 | Flujo completo en el Redmi 10 con evidencia física |
+
+**Bloqueo real:** GC-2 en adelante requiere decidir qué proveedor autoriza
+descargas y con qué licencia. Hasta entonces solo es verificable el trabajo
+local (GC-0/GC-1).
 
 ## 9. Próximos pasos, en orden
 

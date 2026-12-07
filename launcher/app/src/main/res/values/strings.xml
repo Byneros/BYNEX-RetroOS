@@ -43,7 +43,7 @@
     <string name="diag_source_configured">configurada por el usuario</string>
     <string name="diag_source_config">según retroarch.cfg</string>
     <string name="diag_source_default">predeterminada de RetroArch</string>
-    <string name="diag_contract">Contrato usado: ROM + LIBRETRO con rutas absolutas. RetroArch 1.22.2 no declara filtro ACTION_VIEW para ROMs, así que «Abrir con» no abre RetroArch: usa «Abrir RetroArch» y carga el juego desde su menú. Un núcleo que no exista deja una ventana negra, por eso BYNEX no envía el Intent cuando la ruta no se valida.</string>
+    <string name="diag_contract">Contrato usado: ROM + LIBRETRO. LIBRETRO es una ruta absoluta. ROM es una ruta SAF (saf://content://…) tomada de las carpetas que RetroArch ya tiene concedidas, porque RetroArch 1.22.2 no solicita permisos de almacenamiento y una ruta /storage/emulated/0/… deja la ventana en negro. Si no hay concesión SAF, se envía la ruta absoluta y se avisa. RetroArch no declara filtro ACTION_VIEW para ROMs: usa «Abrir RetroArch» y carga el juego desde su menú.</string>
     <string name="diag_game_cores">Núcleos por juego: %1$d</string>
     <string name="diag_launches">Últimos lanzamientos:</string>
     <string name="diag_no_launches">Sin lanzamientos registrados.</string>
@@ -68,6 +68,7 @@
     <string name="core_check_no_retroarch">RetroArch no está instalado: no hay dónde cargar el núcleo. Instala RetroArch y descarga FCEUmm desde su Actualizador en línea.</string>
     <string name="core_check_howto">Cómo instalarlo:\n1. Abre RetroArch.\n2. Actualizador en línea → Descargar núcleos.\n3. Descarga «Nintendo - NES / Famicom (FCEUmm)».\n4. Vuelve a BYNEX y abre el juego.\n\nConfirmar una ejecución en Diagnóstico de RetroArch desactiva el aviso de núcleo sin verificar para ese núcleo.</string>
     <string name="launch_failed_title">No se pudo abrir el emulador</string>
+    <string name="saf_access_missing">RetroArch no tiene acceso SAF a esta carpeta y puede quedarse en negro. Ábrela una vez en RetroArch → Cargar contenido (o concede BYNEX/ROMs) y vuelve a intentarlo.</string>
     <string name="launch_failed_message">No se pudo entregar la ROM a %1$s. Abre el emulador y carga el juego desde su menú, o usa «Abrir con».</string>
     <string name="open_emulator">Abrir RetroArch</string>
     <string name="confirm_run">Confirmar ejecución</string>

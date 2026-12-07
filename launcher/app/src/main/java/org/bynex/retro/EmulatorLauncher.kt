@@ -39,6 +39,18 @@ interface EmulatorAdapter {
         }
 
     fun launchIntent(context: Context, rom: Rom, corePath: String, pkg: String): AdapterIntent?
+
+    /**
+     * Igual que [launchIntent], pero con la ruta de contenido ya resuelta
+     * (ruta absoluta o `saf://`). Los adaptadores que no distinguen la ignoran.
+     */
+    fun launchIntentWithContent(
+        context: Context,
+        rom: Rom,
+        corePath: String,
+        pkg: String,
+        contentPath: String
+    ): AdapterIntent? = launchIntent(context, rom, corePath, pkg)
 }
 
 /**
@@ -56,10 +68,29 @@ object RetroArchAdapter : EmulatorAdapter {
         rom: Rom,
         corePath: String,
         pkg: String
+    ): AdapterIntent = buildIntent(context, rom, corePath, pkg, rom.file.absolutePath)
+
+    override fun launchIntentWithContent(
+        context: Context,
+        rom: Rom,
+        corePath: String,
+        pkg: String,
+        contentPath: String
+    ): AdapterIntent = buildIntent(context, rom, corePath, pkg, contentPath)
+
+    fun buildIntent(
+        context: Context,
+        rom: Rom,
+        corePath: String,
+        pkg: String,
+        contentPath: String
     ): AdapterIntent {
         val explicit = Intent(Intent.ACTION_MAIN).apply {
             setClassName(pkg, RetroArchContract.ACTIVITY)
-            putExtra(RetroArchContract.EXTRA_ROM, rom.file.absolutePath)
+            // RetroArch abre en su propia tarea; NEW_TASK permite lanzarlo
+            // también desde un contexto que no es una Activity (pruebas).
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra(RetroArchContract.EXTRA_ROM, contentPath)
             putExtra(RetroArchContract.EXTRA_CORE, corePath)
         }
         if (explicit.resolveActivity(context.packageManager) != null) {
@@ -72,7 +103,8 @@ object RetroArchAdapter : EmulatorAdapter {
         val fallback = context.packageManager.getLaunchIntentForPackage(pkg)
         return if (fallback != null) {
             fallback.apply {
-                putExtra(RetroArchContract.EXTRA_ROM, rom.file.absolutePath)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(RetroArchContract.EXTRA_ROM, contentPath)
                 putExtra(RetroArchContract.EXTRA_CORE, corePath)
             }
             AdapterIntent(fallback, carriesContent = false)
@@ -132,7 +164,9 @@ data class LaunchReport(
     val direct: Boolean,
     val intentSent: Boolean,
     val core: CoreResolution? = null,
-    val coreProblem: CoreProblem? = null
+    val coreProblem: CoreProblem? = null,
+    /** true si la ROM se envió como ruta SAF, que RetroArch sí puede abrir. */
+    val romSaf: Boolean = false
 ) {
     fun toAttempt(rom: Rom): LaunchAttempt = LaunchAttempt(
         emulatorId = emulatorId,
@@ -146,7 +180,8 @@ data class LaunchReport(
         note = when {
             coreProblem != null -> coreProblem.name.lowercase()
             !intentSent -> "intent_no_enviado"
-            else -> ""
+            romSaf -> "rom_saf"
+            else -> "rom_path"
         }
     )
 }
@@ -217,8 +252,16 @@ object EmulatorLauncher {
                     coreProblem = CoreProblem.CORE_MISSING
                 )
             }
-            val adapterIntent = RetroArchAdapter.launchIntent(context, rom, core.path, retroPkg)
+            // RetroArch 1.22.2 solo puede abrir contenido por SAF: una ruta
+            // absoluta en `ROM` deja su ventana en negro (ver RetroArchSaf).
+            val safRoot = RetroArchSaf.bestRoot(RetroArchSaf.roots(retroPkg), rom.file)
+            val contentPath = safRoot?.let { RetroArchSaf.toSafRomPath(it, rom.file) }
+                ?: rom.file.absolutePath
+            val adapterIntent = RetroArchAdapter.launchIntentWithContent(
+                context, rom, core.path, retroPkg, contentPath
+            )
             if (start(context, adapterIntent.intent)) {
+                val usedSaf = safRoot != null && contentPath.startsWith("saf://")
                 return LaunchReport(
                     emulatorId = RetroArchAdapter.id,
                     emulatorLabel = RetroArchAdapter.label,
@@ -226,7 +269,8 @@ object EmulatorLauncher {
                     direct = adapterIntent.carriesContent,
                     intentSent = true,
                     core = core,
-                    coreProblem = if (core.unverified) CoreProblem.CORE_UNVERIFIED else null
+                    coreProblem = if (core.unverified) CoreProblem.CORE_UNVERIFIED else null,
+                    romSaf = usedSaf
                 )
             }
             // El contrato no pudo entregarse: se informa, sin fingir éxito y sin

@@ -56,7 +56,13 @@ enum class RejectReason(val label: String) {
     EXTENSION("extension_no_admitida"),
     OUTSIDE_ROOT("fuera_de_la_raiz"),
     CANONICAL_FAILED("ruta_no_resoluble"),
-    LIMIT("limite_de_escaneo")
+    LIMIT("limite_de_escaneo"),
+    EMPTY_FILE("archivo_vacio"),
+    EXECUTABLE("ejecutable_disfrazado"),
+    SIGNATURE("firma_no_admitida"),
+    MISSING_REFERENCE("referencia_ausente"),
+    UNSAFE_REFERENCE("referencia_insegura"),
+    VALIDATION("no_valido")
 }
 
 /** Archivo descartado. Solo se guardan nombres dentro de la carpeta de ROMs. */
@@ -249,6 +255,19 @@ object RomScanner {
                 rejected += RejectedFile(file.name, system, RejectReason.OUTSIDE_ROOT)
                 return
             }
+            // La validación GC-1 se aplica antes de instalar la ROM en la
+            // biblioteca: un ejecutable disfrazado o un CUE/M3U sin sus pistas
+            // no llega a la pantalla. Solo se leen cabeceras y referencias.
+            val validation = runCatching {
+                MediaValidator.validate(file, system)
+            }.getOrElse {
+                rejected += RejectedFile(file.name, system, RejectReason.VALIDATION)
+                return
+            }
+            if (!validation.valid) {
+                rejected += RejectedFile(file.name, system, rejectReasonFor(validation.problems))
+                return
+            }
             found += Rom(file, system, coverFor(file))
         }
 
@@ -356,6 +375,18 @@ object RomScanner {
                 )
             )
         }
+    }
+
+    /** Traduce el primer problema de validación a una razón del diagnóstico. */
+    private fun rejectReasonFor(problems: List<ValidationProblem>): RejectReason = when {
+        ValidationProblem.EXECUTABLE_SIGNATURE in problems -> RejectReason.EXECUTABLE
+        ValidationProblem.CUE_PATH_OUTSIDE in problems ||
+            ValidationProblem.M3U_ENTRY_OUTSIDE in problems -> RejectReason.UNSAFE_REFERENCE
+        ValidationProblem.CUE_FILE_MISSING in problems ||
+            ValidationProblem.M3U_ENTRY_MISSING in problems -> RejectReason.MISSING_REFERENCE
+        ValidationProblem.EMPTY in problems -> RejectReason.EMPTY_FILE
+        ValidationProblem.SIGNATURE_MISMATCH in problems -> RejectReason.SIGNATURE
+        else -> RejectReason.VALIDATION
     }
 
     private val COVER_EXTENSIONS = listOf("png", "jpg", "jpeg", "webp")

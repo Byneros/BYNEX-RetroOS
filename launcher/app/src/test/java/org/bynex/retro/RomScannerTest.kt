@@ -23,7 +23,11 @@ class RomScannerTest {
     fun `scan asigna a cada ROM el sistema de su carpeta`() {
         val nes = file("nes/contra.nes").apply { writeText("x") }
         val snes = file("snes/zelda.sfc").apply { writeText("x") }
-        val psx = file("psx/metal.cue").apply { writeText("x") }
+        // Un .cue solo es una ROM válida si declara su pista (validación GC-1).
+        file("psx/metal.bin").apply { writeText("x") }
+        val psx = file("psx/metal.cue").apply {
+            writeText("FILE \"metal.bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00")
+        }
 
         val roms = RomScanner.scan(temp.root)
 

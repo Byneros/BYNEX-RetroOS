@@ -239,21 +239,34 @@ Solo existe la investigación previa (`research/POSTMARKETOS.md`): `mt6768-mainl
 ## 8.1 BYNEX Game Center — sprints propuestos (no iniciados)
 
 La ampliación del prompt maestro (§28–46) pide un centro de juegos con
-búsqueda, proveedores, descargas, validación, instalación y ejecución. **No se
-ha implementado nada de esto todavía** y no se ha integrado ningún proveedor:
+búsqueda, proveedores, descargas, validación, instalación y ejecución. **Solo
+GC-0 está implementado** (contrato, catálogo unificado y dos proveedores
+locales; ver evidencia abajo). No se ha integrado ningún proveedor en línea:
 no hay permisos, licencias ni APIs verificadas en el repositorio, y el prompt
 prohíbe inventarlos. Se propone el siguiente orden, sin alterar los sprints
 0–4:
 
 | Sprint | Alcance | Depende de | Criterio de salida |
 |---|---|---|---|
-| **GC-0** | Contrato `GameProvider` + catálogo unificado + búsqueda/filtros/paginación local, con pruebas JVM | — | Proveedor local/JSON con licencia declarada, búsqueda y deduplicación probadas |
+| **GC-0** | Contrato `GameProvider` + catálogo unificado + búsqueda/filtros/paginación local, con pruebas JVM | — | **Cumplido 2026-12-07:** proveedor local y proveedor de catálogo JSON con licencia declarada; búsqueda, filtros, paginación y deduplicación cubiertas por pruebas JVM |
 | **GC-1** | Validación y clasificación: extensión + firma de archivo, CUE/BIN y multidisco, rechazo de ejecutables, ZIP seguro (Zip Slip, bombas) | GC-0 | Pruebas JVM de archivos hostiles y sets multifichero |
 | **GC-2** | BYNEX Download Manager (DownloadManager/WorkManager), cola, pausa/reanudación, estado persistente, estructura `Downloads/` | GC-1 | Descarga de un juego autorizado con pausa, reanudación y hash verificado |
 | **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | Flujo buscar → descargar → clasificar → instalar sin PC |
 | **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | Datos de 0.2.x conservados tras migrar |
 | **GC-5** | Proveedores en línea, uno a uno, con condiciones de uso y API verificadas | GC-0, GC-4 | Ficha por proveedor con URL oficial, licencia y límite de peticiones |
 | **GC-6** | Interfaz Game Center + integración con RetroArch/BIOS | GC-3, GC-5 | Flujo completo en el Redmi 10 con evidencia física |
+
+**Evidencia de GC-0 (2026-12-07):** `GameProvider.kt` (contrato, `LocalRomProvider`,
+registro agregado con errores por proveedor), `GameCatalog.kt` (normalización,
+fusión por id/hash/sistema+nombre, filtros, orden y paginación) y `CatalogJson.kt`
+(lector JSON mínimo y `BynexCatalogProvider`: descarta registros sin id, nombre,
+sistema o licencia; un juego comercial nunca queda como descargable y solo se
+acepta descarga por HTTPS). Cobertura: `GameCatalogTest` 12 y `GameProviderTest` 14.
+Suite JVM completa ejecutada el 2026-12-07: **92/92 en verde, 0 fallos** (11 clases).
+Dos defectos encontrados y corregidos al ejecutarla: `errors += e.message` con
+mensaje nulo no compilaba, y la deduplicación no reconocía `Spacegulls-1.1` como
+`Spacegulls` (ahora `LocalRomProvider` separa la versión a `GameEntry.version`).
+Sin integración de UI: eso pertenece a GC-6.
 
 **Bloqueo real:** GC-2 en adelante requiere decidir qué proveedor autoriza
 descargas y con qué licencia. Hasta entonces solo es verificable el trabajo

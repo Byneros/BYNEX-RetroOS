@@ -17,7 +17,7 @@ enum class RetroSystem(
     val label: String,
     val core: String,
     val mimeType: String,
-    private val extensions: Set<String>,
+    val extensions: Set<String>,
     val experimental: Boolean = false
 ) {
     NES("nes", "NES", "fceumm_libretro_android.so", "application/x-nes-rom", setOf("nes", "unf", "unif")),

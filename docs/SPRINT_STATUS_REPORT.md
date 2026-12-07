@@ -239,17 +239,17 @@ Solo existe la investigación previa (`research/POSTMARKETOS.md`): `mt6768-mainl
 ## 8.1 BYNEX Game Center — sprints propuestos (no iniciados)
 
 La ampliación del prompt maestro (§28–46) pide un centro de juegos con
-búsqueda, proveedores, descargas, validación, instalación y ejecución. **Solo
-GC-0 está implementado** (contrato, catálogo unificado y dos proveedores
-locales; ver evidencia abajo). No se ha integrado ningún proveedor en línea:
-no hay permisos, licencias ni APIs verificadas en el repositorio, y el prompt
-prohíbe inventarlos. Se propone el siguiente orden, sin alterar los sprints
+búsqueda, proveedores, descargas, validación, instalación y ejecución. **GC-0 y
+GC-1 están implementados** (catálogo unificado, proveedores locales y
+validación de archivos; ver evidencia abajo). No se ha integrado ningún
+proveedor en línea: no hay permisos, licencias ni APIs verificadas en el
+repositorio, y el prompt prohíbe inventarlos. Se propone el siguiente orden, sin alterar los sprints
 0–4:
 
 | Sprint | Alcance | Depende de | Criterio de salida |
 |---|---|---|---|
 | **GC-0** | Contrato `GameProvider` + catálogo unificado + búsqueda/filtros/paginación local, con pruebas JVM | — | **Cumplido 2026-12-07:** proveedor local y proveedor de catálogo JSON con licencia declarada; búsqueda, filtros, paginación y deduplicación cubiertas por pruebas JVM |
-| **GC-1** | Validación y clasificación: extensión + firma de archivo, CUE/BIN y multidisco, rechazo de ejecutables, ZIP seguro (Zip Slip, bombas) | GC-0 | Pruebas JVM de archivos hostiles y sets multifichero |
+| **GC-1** | Validación y clasificación: extensión + firma de archivo, CUE/BIN y multidisco, rechazo de ejecutables, ZIP seguro (Zip Slip, bombas) | GC-0 | **Cumplido 2026-12-07:** `MediaValidator` y `ZipSafety` con pruebas JVM de ejecutables, CUE/BIN, M3U multidisco, Zip Slip y bombas |
 | **GC-2** | BYNEX Download Manager (DownloadManager/WorkManager), cola, pausa/reanudación, estado persistente, estructura `Downloads/` | GC-1 | Descarga de un juego autorizado con pausa, reanudación y hash verificado |
 | **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | Flujo buscar → descargar → clasificar → instalar sin PC |
 | **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | Datos de 0.2.x conservados tras migrar |
@@ -266,7 +266,21 @@ Suite JVM completa ejecutada el 2026-12-07: **92/92 en verde, 0 fallos** (11 cla
 Dos defectos encontrados y corregidos al ejecutarla: `errors += e.message` con
 mensaje nulo no compilaba, y la deduplicación no reconocía `Spacegulls-1.1` como
 `Spacegulls` (ahora `LocalRomProvider` separa la versión a `GameEntry.version`).
-Sin integración de UI: eso pertenece a GC-6.
+La pantalla de biblioteca filtra ahora con `LibraryCatalog` (adaptador
+Rom↔GameEntry): búsqueda sin acentos, sistema, favoritos y orden probados, sin
+deduplicar archivos distintos. La interfaz completa del Game Center sigue
+perteneciendo a GC-6.
+
+**Evidencia de GC-1 (2026-12-07):** `MediaValidation.kt` valida extensión contra
+`RetroSystem`, firma real (NES, ZIP, GZIP, ELF, PE, Mach-O, DEX y clase Java),
+rechaza ejecutables aunque la extensión sea de ROM y clasifica ROM, imagen de
+disco, playlist o ZIP. `CueSheet` exige FILE y TRACK, comprueba que cada pista
+exista y no escape de su carpeta; `M3uPlaylist` hace lo mismo por disco y valida
+el CUE de cada entrada. `ZipSafety` rechaza Zip Slip (rutas absolutas o con
+`..`), bombas (límite de bytes, ratio y tamaño desconocido), exceso de entradas
+y ZIP vacíos, y su extracción vuelve a comprobar rutas con tope de bytes.
+Cobertura: `MediaValidationTest` 10 y `ZipSafetyTest` 8; suite JVM **115/115 en
+verde**. Sin conectar todavía al escaneo ni a la instalación: eso es GC-3.
 
 **Bloqueo real:** GC-2 en adelante requiere decidir qué proveedor autoriza
 descargas y con qué licencia. Hasta entonces solo es verificable el trabajo

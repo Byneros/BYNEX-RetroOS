@@ -266,7 +266,7 @@ class MainActivity : Activity() {
     /** Aplica búsqueda, filtros y orden y vuelve a pintar estado y mensajes. */
     private fun applyQuery() {
         val favorites = store.favorites()
-        visibleRoms = RomScanner.query(
+        visibleRoms = LibraryCatalog.query(
             roms = scan.roms,
             text = search.text.toString(),
             system = selectedSystem,

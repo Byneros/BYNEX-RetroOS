@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -11,8 +13,8 @@ android {
         applicationId = "org.bynex.retro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.3.0-game-center"
+        versionCode = 11
+        versionName = "0.4.0-github-provider"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -30,6 +32,15 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+// La verificación en vivo de GitHub consulta api.github.com y gasta el límite de
+// 60 peticiones por hora: solo se ejecuta con BYNEX_LIVE_GITHUB=1.
+tasks.withType<Test>().configureEach {
+    if (System.getenv("BYNEX_LIVE_GITHUB") != "1") {
+        filter { excludeTestsMatching("org.bynex.retro.GitHubLiveTest") }
+    }
+    testLogging { showStandardStreams = true }
 }
 
 // Única dependencia del APK: FileProvider de AndroidX (androidx.core). El resto

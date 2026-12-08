@@ -31,8 +31,9 @@ import java.util.concurrent.Executors
  * acción se ofrece y por qué no hay acción) vive en [GameCenter], que se prueba
  * en la JVM. Aquí solo se dibuja y se abren las apps correspondientes.
  *
- * No hay proveedor en línea: el catálogo sale de las ROMs del dispositivo y, si
- * existe, del JSON administrado por BYNEX en `assets/catalog.json` (GC-5).
+ * Proveedores: las ROMs del dispositivo, el JSON administrado por BYNEX en
+ * `assets/catalog.json` y los repositorios de GitHub que el operador declare en
+ * `assets/providers.json` (GC-5). Sin esos archivos solo aparece la biblioteca.
  */
 class GameCenterActivity : Activity() {
 
@@ -145,12 +146,27 @@ class GameCenterActivity : Activity() {
         }
     }
 
-    /** Proveedores locales: las ROMs del dispositivo y el catálogo JSON, si existe. */
+    /** Proveedores locales y, si el operador los declara, los de GitHub. */
     private fun buildProviders(): List<GameProvider> = buildList {
         val root = Settings.effectiveRomRoot(this@GameCenterActivity)
         if (root.isNotBlank()) add(LocalRomProvider(File(root)))
         loadAssetCatalog()?.let { add(it) }
+        githubProvider()?.let { add(it) }
     }
+
+    /**
+     * Proveedor de GitHub con los repositorios de `assets/providers.json`. Sin
+     * ese archivo, o sin entradas válidas, no se consulta la red en absoluto.
+     */
+    private fun githubProvider(): GameProvider? = runCatching {
+        assets.open(GitHubProviderConfig.ASSET_NAME).bufferedReader().use { it.readText() }
+    }.getOrNull()
+        ?.takeIf { it.isNotBlank() }
+        ?.let { json ->
+            GitHubProviderConfig.parse(json).specs.takeIf { it.isNotEmpty() }?.let { specs ->
+                GitHubCatalogProvider(HttpCatalogTransport(), specs)
+            }
+        }
 
     private fun loadAssetCatalog(): GameProvider? = runCatching {
         assets.open(CATALOG_ASSET).bufferedReader().use { it.readText() }

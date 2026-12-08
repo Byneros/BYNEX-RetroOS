@@ -72,6 +72,13 @@
             android:textAllCaps="false" />
 
         <Button
+            android:id="@+id/providers_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/providers_button"
+            android:textAllCaps="false" />
+
+        <Button
             android:id="@+id/retroarch_diag_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

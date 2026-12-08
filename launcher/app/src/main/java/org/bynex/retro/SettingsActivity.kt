@@ -59,6 +59,7 @@ class SettingsActivity : Activity() {
 
         findViewById<Button>(R.id.cores_button).setOnClickListener { showCores() }
         findViewById<Button>(R.id.core_check_button).setOnClickListener { showCoreCheck() }
+        findViewById<Button>(R.id.providers_button).setOnClickListener { showProviders() }
         findViewById<Button>(R.id.retroarch_diag_button).setOnClickListener {
             showRetroArchDiagnostics()
         }
@@ -362,6 +363,23 @@ class SettingsActivity : Activity() {
             }
         }
         builder.show()
+    }
+
+    /**
+     * Valida el `assets/providers.json` incluido en este APK y explica sus
+     * errores. Es de solo lectura: el archivo se cambia al compilar, no en el
+     * teléfono. Sin ese asset el Game Center no consulta ninguna red.
+     */
+    private fun showProviders() {
+        val json = runCatching {
+            assets.open(GitHubProviderConfig.ASSET_NAME).bufferedReader().use { it.readText() }
+        }.getOrNull()
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.providers_title)
+            .setMessage(GitHubProviderConfig.summarize(json).text())
+            .setPositiveButton(R.string.close, null)
+            .show()
     }
 
     // --------------------------------------------------- diagnóstico biblioteca

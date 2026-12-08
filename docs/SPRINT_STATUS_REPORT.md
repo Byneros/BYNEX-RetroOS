@@ -253,8 +253,8 @@ repositorio, y el prompt prohíbe inventarlos. Se propone el siguiente orden, si
 | **GC-2** | Cola de descargas, pausa/reanudación, estado persistente, estructura `Downloads/` | GC-1 | **Cumplido 2026-12-07:** descarga autorizada con pausa, reanudación por `Range` y SHA-256 verificado, probada en el Redmi 10 |
 | **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | **Cumplido 2026-12-08 por pruebas JVM:** la descarga completada se valida y se copia a `<raíz>/<sistema>/`, con carátula local y metadatos; la pantalla de descargas queda sin verificar en el dispositivo |
 | **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | **Cumplido 2026-12-08 con SQLite del framework:** `bynex.db` con `settings`, `installed_games`, `downloads` y `library`; importación única desde las cuatro preferencias de 0.2.x. Prueba instrumentada de migración compilada, sin ejecutar por falta de dispositivo |
-| **GC-5** | Proveedores en línea, uno a uno, con condiciones de uso y API verificadas | GC-0, GC-4 | Ficha por proveedor con URL oficial, licencia y límite de peticiones |
-| **GC-6** | Interfaz Game Center + integración con RetroArch/BIOS | GC-3, GC-5 | **Parcial 2026-12-08:** catálogo, búsqueda, filtros, paginación y ficha probados en JVM sobre proveedores locales (`0.3.0-game-center`). Falta el catálogo en línea (GC-5) y el recorrido en el Redmi 10 |
+| **GC-5** | Proveedores en línea, uno a uno, con condiciones de uso y API verificadas | GC-0, GC-4 | **Cumplido 2026-12-08:** proveedor de GitHub Releases con ficha (URL oficial, licencia, 60 peticiones/hora); verificado contra `api.github.com` con 3 repositorios reales: licencia SPDX, filtrado por extensión/HTTPS, descarga solo con digest SHA-256 y fallos por repositorio sin ocultar los demás |
+| **GC-6** | Interfaz Game Center + integración con RetroArch/BIOS | GC-3, GC-5 | **Parcial 2026-12-08:** catálogo, búsqueda, filtros, paginación y ficha probados en JVM sobre proveedores locales (`0.3.0-game-center`), y el catálogo en línea ya tiene proveedor de GitHub (GC-5, `0.4.0-github-provider`). Falta la consulta real y el recorrido en el Redmi 10 |
 
 **Evidencia de GC-0 (2026-12-07):** `GameProvider.kt` (contrato, `LocalRomProvider`,
 registro agregado con errores por proveedor), `GameCatalog.kt` (normalización,
@@ -411,23 +411,84 @@ SHA-256 y sistema) y el usuario confirma la licencia; «Jugar» construye la
 pantalla principal.
 
 Proveedores: `LocalRomProvider` sobre la raíz configurada y, si existe,
-`assets/catalog.json` con `BynexCatalogProvider`. No se incluye catálogo en el
-APK ni se inventan URLs: sin ese archivo solo aparece la biblioteca local.
+`assets/catalog.json` con `BynexCatalogProvider`. Desde GC-5 se suma el
+proveedor de GitHub cuando el operador incluye `assets/providers.json`. No se
+incluye catálogo en el APK ni se inventan URLs: sin esos archivos solo aparece
+la biblioteca local.
 
 Verificación: suite JVM **173/173 en verde** (20 clases) con `GameCenterTest`
 16 (acciones y bloqueos, paginación, búsqueda en memoria, filtro por sistema,
 favoritos por id y por ruta, avisos por proveedor, campos del detalle y
 tamaño). `assembleDebug` produce **0.3.0-game-center** (`versionCode` 10) y
 `compileDebugAndroidTestKotlin` sigue en verde. **La pantalla no se ha
-recorrido en el Redmi 10**: no hay dispositivo ni ADB en la sesión.
+recorrido en el Redmi 10:** el 2026-12-08 el teléfono apareció conectado por ADB
+(`21061119AL`, Android 13), pero MIUI rechazó la instalación
+(`INSTALL_FAILED_USER_RESTRICTED`) e impidió inyectar toques (`INJECT_EVENTS`).
+El intento completo está en `diagnostics/device-session-2026-12-08.md`.
 
-**Bloqueo real:** GC-5 sigue pendiente. No hay proveedor en línea que autorice
-descargas, así que el catálogo del Game Center solo contiene lo que ya está en
-el dispositivo (o lo que añada un `assets/catalog.json` verificado). GC-6 queda
-cumplido en la parte de interfaz y catálogo local; el flujo en línea y su
-evidencia física siguen dependiendo de GC-5. La migración de preferencias a
-SQLite está escrita y probada en JVM, pero su recorrido real (instalar 0.2.6,
-abrir 0.2.7 y ver los datos) exige el teléfono.
+**Evidencia de GC-5 (2026-12-08) — proveedor de GitHub Releases:**
+`GitHubProvider.kt` implementa el primer proveedor en línea, limitado a los
+repositorios que el operador declare en `assets/providers.json`
+(`{"github": ["propietario/repo", {"repo": "propietario/otro", "system": "nes"}]}`). No busca
+repositorios por su cuenta ni sigue enlaces de terceros. Por cada repositorio
+hace dos peticiones (ficha y versiones) con `HttpURLConnection` solo HTTPS,
+tiempo de espera acotado y tope de 512 KB por respuesta.
+
+Reglas aplicadas antes de publicar un juego: la licencia SPDX del repositorio
+debe autorizar distribuir (dominio público, MIT, Apache-2.0, GPL/LGPL/AGPL, MPL,
+BSD, CC-BY…); el asset debe tener extensión de ROM reconocida, y si esa
+extensión pertenece a varios sistemas (`chd`, `iso`, `bin`) se exige `system`
+en la declaración; la URL debe ser HTTPS; el nombre del asset se usa como título
+sin inventar metadatos. La descarga solo se ofrece si el asset trae digest
+SHA-256 publicado: sin hash, el juego queda como referencia con `officialUrl`.
+Un repositorio con licencia no autorizada, caído o con respuesta inválida se
+informa como fallo de esa fuente y no oculta los juegos de los demás. El
+presupuesto de peticiones (60 por hora, ventana deslizante) corta la consulta
+antes de recibir un 403.
+
+Verificación: suite JVM **197/197 en verde** (21 clases), con
+`GitHubProviderTest` 23 (parseo de repositorios y de `providers.json`, ficha y
+versiones, preferencia por la estable, licencias, assets con y sin digest,
+extensiones ambiguas, fallo de red/404/licencia en un repositorio sin ocultar
+otro, presupuesto agotado y su reinicio, rechazo de HTTP y ficha del
+proveedor). APK **0.4.0-github-provider**, `versionCode` 11.
+
+Dos defectos corregidos al ejecutar la suite el 2026-12-08: `GitHubProviderTest`
+fallaba en «el resumen del validador muestra los errores» porque el validador
+abandonaba la entrada al encontrar un sistema desconocido y nunca llegaba a
+notar que el mismo repositorio aparecía repetido; ahora registra el repositorio
+para contrastar duplicados (sigue sin publicarlo si su sistema no es válido) y
+el resumen informa los dos errores. También se actualizaron los recuentos de
+pruebas que el documento arrastraba de la versión anterior.
+
+**Verificación en vivo (misma fecha):** `GitHubLiveTest` consultó
+`api.github.com` con `HttpCatalogTransport` real sobre tres repositorios
+públicos —`ChaoticSPARTAN1/LightGunFrameworkCollection_Public` (MIT, ROM +
+instaladores `.exe`), `afska/piugba` (MIT, ROMs `.gba` + ZIP) y
+`pinobatch/240p-test-mini` (GPL-2.0, release sin digest)—. Publicó 8 juegos: las
+5 ROMs con digest quedaron descargables; las 3 del release de 2023 quedaron como
+referencia; ningún `.exe`, `.zip` ni `.7z` entró al catálogo. El SHA-256 de
+`zapper_demo.nes` publicado por la API coincide con el archivo descargado
+(65 552 bytes, ROM iNES). Evidencia y salida literal en
+`diagnostics/github-live-evidence-2026-12-08.md` y
+`diagnostics/github-live-2026-12-08.log`. La prueba es opt-in
+(`BYNEX_LIVE_GITHUB=1`) y queda excluida de la suite normal y de CI para no
+depender de la red.
+
+También se añadió `assets/providers.example.json` con la plantilla comentada
+(JSON sin comentarios: claves `_comentario` que el parser ignora y dos
+repositorios reales) y el botón **Ajustes → «Proveedores del catálogo»**, que
+valida el `providers.json` incluido en el APK y muestra repositorios, sistema y
+errores de sintaxis, sistema desconocido o duplicados. El APK sigue sin incluir
+`providers.json` a propósito: sin ese archivo el proveedor no se crea y no hay
+ninguna petición de red.
+
+**Lo que queda de GC-6:** la lectura en línea y el filtrado por licencia, HTTPS
+y digest ya están verificados en JVM contra la API real. Falta el recorrido de la
+pantalla en el Redmi 10: el intento del 2026-12-08 quedó bloqueado por MIUI
+(instalación restringida e inyección de toques denegada). La migración de
+preferencias a SQLite está escrita y probada en JVM, pero su recorrido real
+(instalar 0.2.6, abrir 0.2.7 y ver los datos) exige el teléfono.
 
 ## 9. Próximos pasos, en orden
 
@@ -439,7 +500,7 @@ abrir 0.2.7 y ver los datos) exige el teléfono.
 6. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
 7. ~~**GC-3** — conectar la descarga (GC-2) con `MediaValidator` y la instalación en biblioteca.~~ Hecho el 2026-12-08 por pruebas JVM; falta verlo en pantalla.
 8. ~~**GC-4** — base de datos local con migración.~~ Hecho el 2026-12-08 (`bynex.db`, importación única desde las preferencias 0.2.x); falta ver la migración en el teléfono.
-9. ~~**GC-6 (interfaz local)** — pantalla de catálogo, búsqueda, filtros, paginación y ficha sobre los proveedores locales.~~ Hecho el 2026-12-08 (`0.3.0-game-center`, `GameCenterTest` 16); falta recorrerla en el teléfono.
-10. **GC-5** — proveedores en línea con licencia y API verificadas. Es el único bloqueo de producto que queda para completar GC-6 con catálogo en línea.
+9. ~~**GC-6 (interfaz local)** — pantalla de catálogo, búsqueda, filtros, paginación y ficha sobre los proveedores locales.~~ Hecho el 2026-12-08 (`0.3.0-game-center`, `GameCenterTest` 17); falta recorrerla en el teléfono.
+10. ~~**GC-5** — proveedor en línea con licencia y API verificadas.~~ Hecho el 2026-12-08 (`0.4.0-github-provider`, `GitHubProviderTest` 23 y `GitHubLiveTest` contra `api.github.com`); falta el recorrido del Game Center en el teléfono, bloqueado por MIUI.
 
 **Lectura honesta del estado:** la ingeniería del launcher va por delante del objetivo del sprint. Hay correcciones reales, verificadas en el dispositivo y con pruebas; lo que falta es la validación de producto (un juego funcionando y números de rendimiento). Con el criterio actual, **el Sprint 1 no puede declararse completado**, y el proyecto no está en condiciones de abrir el Sprint 2.

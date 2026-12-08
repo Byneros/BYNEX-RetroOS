@@ -63,6 +63,8 @@
     <string name="core_unverified_message">BYNEX no puede comprobar que %1$s esté instalado en %2$s (almacenamiento privado de RetroArch). Si RetroArch se queda en negro, instálalo desde RetroArch → Actualizador en línea → Descargar núcleos.\n\nPuedes abrir el juego igualmente; este aviso no volverá a aparecer para este núcleo.</string>
     <string name="launch_anyway">Abrir igualmente</string>
     <string name="core_check_button">Comprobar núcleo NES (FCEUmm)</string>
+    <string name="providers_button">Proveedores del catálogo</string>
+    <string name="providers_title">Proveedores del catálogo</string>
     <string name="core_check_title">Núcleo · %1$s</string>
     <string name="core_check_file">Archivo: %1$s</string>
     <string name="core_check_no_retroarch">RetroArch no está instalado: no hay dónde cargar el núcleo. Instala RetroArch y descarga FCEUmm desde su Actualizador en línea.</string>

@@ -43,7 +43,8 @@ class GameCenterTest {
 
     private fun provider(
         id: String,
-        error: ProviderError? = null
+        error: ProviderError? = null,
+        failures: List<ProviderError> = emptyList()
     ) = ProviderSearch(
         ProviderInfo(
             id = id,
@@ -53,7 +54,7 @@ class GameCenterTest {
             systems = RetroSystem.entries.toSet(),
             license = "prueba"
         ),
-        ProviderResult(emptyList(), error)
+        ProviderResult(emptyList(), error, failures)
     )
 
     @Test
@@ -216,6 +217,30 @@ class GameCenterTest {
         assertEquals(1, page.notices.size)
         assertEquals(ProviderErrorCode.NETWORK, page.notices.first().code)
         assertEquals("Proveedor caido", page.notices.first().providerName)
+    }
+
+    @Test
+    fun `los fallos por fuente se avisan aunque el proveedor responda`() {
+        val page = GameCenter.page(
+            report(
+                game("a", "A", localPath = "/roms/nes/a.nes"),
+                providers = listOf(
+                    provider(
+                        "github",
+                        failures = listOf(
+                            ProviderError(ProviderErrorCode.UNAUTHORIZED, "licencia no autoriza"),
+                            ProviderError(ProviderErrorCode.NETWORK, "repo caido")
+                        )
+                    )
+                )
+            )
+        )
+
+        assertEquals(2, page.notices.size)
+        assertEquals(ProviderErrorCode.UNAUTHORIZED, page.notices[0].code)
+        assertEquals(ProviderErrorCode.NETWORK, page.notices[1].code)
+        assertTrue(page.notices.all { it.providerId == "github" })
+        assertEquals(1, page.items.size)
     }
 
     @Test

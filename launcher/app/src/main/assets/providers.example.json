@@ -1,0 +1,21 @@
+{
+  "_comentario": [
+    "Plantilla del proveedor de GitHub (GC-5). El APK no incluye providers.json:",
+    "copia este archivo como providers.json en esta misma carpeta (assets/) y",
+    "recompila para activar el proveedor. Sin ese archivo no hay ninguna petición",
+    "de red. Declara solo repositorios cuya licencia cubra los ROM que publican;",
+    "el proveedor no los busca por su cuenta.",
+    "Cada entrada es 'propietario/repositorio' o un objeto con 'repo' y, si la",
+    "extensión es ambigua (chd, iso, bin), 'system' con la carpeta de RetroSystem",
+    "(nes, snes, gb, gba, megadrive, psx, n64, nds, psp, dreamcast).",
+    "Solo se publican assets con extensión de ROM y HTTPS; la descarga exige",
+    "además que el asset declare digest SHA-256. El límite es 60 peticiones por",
+    "hora y por IP: cada repositorio consume dos (ficha y versiones)."
+  ],
+  "github": [
+    "afska/piugba",
+    {
+      "repo": "ChaoticSPARTAN1/LightGunFrameworkCollection_Public"
+    }
+  ]
+}

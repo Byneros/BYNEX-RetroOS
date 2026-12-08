@@ -177,6 +177,7 @@ cada porcentaje y su evidencia, está en `docs/SPRINT_STATUS_REPORT.md`.
 | 0.2.6-gc3-install | 8 | Instalación GC-3 en la biblioteca | JVM; pantalla sin ver |
 | 0.2.7-gc4-database | 9 | SQLite `bynex.db` con migración única | JVM; migración sin recorrer |
 | 0.3.0-game-center | 10 | Game Center GC-6 sobre proveedores locales | JVM; pantalla sin ver |
+| 0.4.0-github-provider | 11 | Proveedor GC-5 de GitHub Releases declarado por el operador | JVM + prueba en vivo contra `api.github.com`; pantalla sin recorrer |
 
 ### 7.2 Relato de sprints
 
@@ -189,7 +190,7 @@ cada porcentaje y su evidencia, está en `docs/SPRINT_STATUS_REPORT.md`.
 | Sprint 3 — build personalizada | Bloqueado por Sprint 2 | 0 % |
 | Sprint 4 — mainline | Congelado por recomendación | 0 % |
 | Game Center GC-0…GC-4 y GC-6 | Cumplidos en JVM (GC-2 y parte de GC-0 también en dispositivo) | — |
-| Game Center GC-5 | Bloqueado: sin proveedor en línea con licencia y API verificadas | 0 % |
+| Game Center GC-5 | Verificado contra `api.github.com` con repositorios reales; falta el recorrido en pantalla | 95 % |
 
 ---
 

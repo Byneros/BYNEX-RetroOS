@@ -115,12 +115,12 @@ object GameCenter {
             page = result.page,
             pages = result.pages,
             total = result.total,
-            notices = report.providers
-                .mapNotNull { search ->
-                    search.result.error?.let {
-                        GameCenterNotice(search.provider.id, search.provider.name, it.code)
-                    }
-                },
+            notices = report.providers.flatMap { search ->
+                val errors = listOfNotNull(search.result.error) + search.result.failures
+                errors.map {
+                    GameCenterNotice(search.provider.id, search.provider.name, it.code)
+                }
+            },
             providerCount = report.providers.size,
             filtered = query.text.isNotBlank() || query.system != null ||
                 query.tags.isNotEmpty() || query.license != null

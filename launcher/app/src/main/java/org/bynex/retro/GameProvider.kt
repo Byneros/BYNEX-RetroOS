@@ -51,10 +51,17 @@ enum class ProviderErrorCode {
 
 data class ProviderError(val code: ProviderErrorCode, val message: String)
 
-/** Resultado de una búsqueda o consulta de detalles. */
+/**
+ * Resultado de una búsqueda o consulta de detalles.
+ *
+ * `error` significa que no hay nada que usar. `failures` son fallos por fuente
+ * (un repositorio caído, una licencia que no autoriza) mientras otros sí
+ * respondieron: se informan sin ocultar los resultados que sí llegaron.
+ */
 data class ProviderResult(
     val games: List<GameEntry> = emptyList(),
-    val error: ProviderError? = null
+    val error: ProviderError? = null,
+    val failures: List<ProviderError> = emptyList()
 )
 
 /**

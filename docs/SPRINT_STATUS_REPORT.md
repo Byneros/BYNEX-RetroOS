@@ -1,7 +1,7 @@
 # BYNEX Retro OS — Estado real del proyecto por Sprint
 
-**Corte:** 2026-12-05 · **Rama:** `master` · **Último commit:** `4e0dc17` (2026-12-05, *Sprint 1: integración con RetroArch, correcciones de biblioteca y sus evidencias*)
-**Base del análisis:** código en `launcher/`, 2 commits registrados, árbol de trabajo limpio, documentos de `docs/`, `reports/`, `research/` y artefactos de `diagnostics/`.
+**Corte:** 2026-12-08 · **Rama:** `master` · **Último commit:** `3e9cda2` (2026-12-08, *Integrar el proveedor de GitHub como primer catálogo en línea (GC-5)*)
+**Base del análisis:** código en `launcher/`, 13 commits registrados, árbol de trabajo limpio, documentos de `docs/`, `reports/`, `research/` y artefactos de `diagnostics/`.
 **Regla:** un ítem solo se marca cumplido si existe un artefacto, registro o captura en el repositorio. Lo que depende del teléfono físico y no tiene evidencia se marca **NO VERIFICABLE**, no «hecho».
 
 ---
@@ -485,8 +485,15 @@ ninguna petición de red.
 
 **Lo que queda de GC-6:** la lectura en línea y el filtrado por licencia, HTTPS
 y digest ya están verificados en JVM contra la API real. Falta el recorrido de la
-pantalla en el Redmi 10: el intento del 2026-12-08 quedó bloqueado por MIUI
-(instalación restringida e inyección de toques denegada). La migración de
+pantalla en el Redmi 10: el 2026-12-08 el teléfono estuvo conectado dos veces y
+MIUI rechazó la instalación en ambas. En la segunda pasada se aisló el
+mecanismo: el interruptor **Instalar vía USB** ya está activo para BYNEX, pero
+MIUI abre su diálogo `AdbInstallActivity` y lo cierra 202 ms después sin
+intervención (`INSTALL_CANCELED_BY_USER`, `installerPkg=null`). No hay atajo por
+ADB (`convert_perm_GetInstall` no es escribible desde shell) y la inyección de
+toques sigue denegada. Evidencia literal en
+`diagnostics/miui-install-blocker-2026-12-08.log`, capturas `18` y `19`, y
+procedimiento corregido en `docs/MIUI_ACCEPTANCE_GUIDE.md` §1.1. La migración de
 preferencias a SQLite está escrita y probada en JVM, pero su recorrido real
 (instalar 0.2.6, abrir 0.2.7 y ver los datos) exige el teléfono.
 
@@ -494,8 +501,8 @@ preferencias a SQLite está escrita y probada en JVM, pero su recorrido real
 
 1. ~~**G-1** — commit del Sprint 1 y sus evidencias.~~ Hecho en `4e0dc17`.
 2. ~~**G-2** — decidir la licencia y añadir `LICENSE`;~~ Hecho el 2026-12-08: **Apache-2.0**.
-3. **S1-1 / S1.1-1** — sesión con el teléfono desbloqueado y «Depurar USB (Ajustes de seguridad)» activo: cierra de golpe la aceptación de UI de la biblioteca y habilita las pruebas instrumentadas.
-4. **S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch (núcleo instalado + visor de registro). Es el único bloqueo del Sprint 1 y de todo el proyecto.
+3. **S1-1 / S1.1-1** — sesión con el teléfono desbloqueado: activar «Depurar USB (Ajustes de seguridad)», **reiniciar** el teléfono y aceptar el diálogo de MIUI en los ~200 ms que dura (o instalar el APK desde el propio teléfono). Cierra de golpe la aceptación de UI de la biblioteca y habilita las pruebas instrumentadas. Ver `docs/MIUI_ACCEPTANCE_GUIDE.md` §1.1.
+4. ~~**S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch.~~ **Cerrado 2026-12-07:** la causa era SAF, no el núcleo; ver `diagnostics/saf-launch-evidence-2026-12-07.md`.
 5. **S1-5 / S1-6** — matriz de sistemas y benchmark R1 en cuanto haya un juego en pantalla.
 6. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
 7. ~~**GC-3** — conectar la descarga (GC-2) con `MediaValidator` y la instalación en biblioteca.~~ Hecho el 2026-12-08 por pruebas JVM; falta verlo en pantalla.

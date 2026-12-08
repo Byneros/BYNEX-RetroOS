@@ -28,6 +28,37 @@ adb shell svc power stayon usb
 
 5. Desbloquear el teléfono y dejarlo en la pantalla de inicio de BYNEX.
 
+### 1.1 Si «Instalar vía USB» ya está activo y la instalación sigue fallando
+
+Comprobado en el Redmi 10 el 2026-12-08: con BYNEX activado en esa lista, MIUI
+sigue cancelando la instalación. No es el interruptor; MIUI abre su diálogo
+`com.miui.permcenter.install.AdbInstallActivity`, lo dibuja y lo cierra **202 ms**
+después sin que nadie lo toque:
+
+```text
+E Pm: install msg : Failure [INSTALL_CANCELED_BY_USER]
+E PKMSImpl: MIUILOG- assertCallerAndPackage: uid=2000, installerPkg=null, msg=Install canceled by user
+```
+
+Detalle y salida completa en `diagnostics/miui-install-blocker-2026-12-08.log`
+y `diagnostics/device-session-2026-12-08.md`. En ese caso:
+
+1. Activar también **Depurar USB (Ajustes de seguridad)** (puede pedir cuenta Mi).
+2. **Reiniciar** el teléfono: MIUI aplica los interruptores de instalación al
+   arrancar, no en caliente.
+3. Dejar el teléfono en el inicio, con la pantalla encendida, lanzar
+   `adb install -r …` y **tocar «Instalar» en el teléfono** en cuanto aparezca;
+   el diálogo no espera.
+4. Si sigue igual, instalar el APK **desde el propio teléfono**: `adb push` a
+   `Descargas`, abrirlo con el explorador de archivos. Ese camino no pasa por
+   `AdbInstallActivity` y también sirve para la aceptación de UI.
+
+No hay atajo por ADB: `settings put secure convert_perm_GetInstall 1` (la clave
+de MIUI para este permiso) falla con `SecurityException` en el shell del sistema.
+Ten en cuenta además que `svc power stayon usb` no surte efecto en esta unidad:
+`stay_on_while_plugged_in` sigue en 0, así que la pantalla se apaga sola y hay
+que volver a desbloquearla antes de cada intento.
+
 ## 2. Comprobar que los toques ya funcionan
 
 ```bash

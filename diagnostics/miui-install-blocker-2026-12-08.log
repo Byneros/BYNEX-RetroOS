@@ -1,0 +1,73 @@
+# Bloqueo de instalación por MIUI - Redmi 10 (21061119AL) - 2026-12-08
+# ADB: .tooling/android-sdk/platform-tools/adb.exe   (shell uid=2000, sin root)
+
+$ adb shell getprop ro.product.model / ro.build.version.release / ro.miui.ui.version.name
+21061119AL
+13
+V140
+
+$ adb shell settings get global development_settings_enabled / adb_enabled / install_non_market_apps / convert_perm_GetInstall
+1
+1
+1
+0
+
+$ adb shell settings put secure convert_perm_GetInstall 1
+java.lang.SecurityException: Permission denial: writing to settings requires:android.permission.WRITE_SECURE_SETTINGS
+
+# Intentos de instalación (todos rechazados en el commit de la sesión)
+$ adb install -r launcher/app/build/outputs/apk/debug/app-debug.apk
+
+$ adb shell pm install -r -t /data/local/tmp/bynex.apk
+Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
+$ adb shell pm install-create/-write/-commit (sesión 612139650)
+Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
+
+# logcat durante el último intento
+12-08 16:40:40.429  1544  1648 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW flg=0x18000000 cmp=com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity (has extras)} f
+12-08 16:40:40.455  1544  2340 I PowerHalWrapper: amsBoostNotify pid:9187,activity:com.miui.permcenter.install.AdbInstallActivity, package:com.miui.securitycenter, mProcessCreatePackcom.miui.securityc
+12-08 16:40:40.455  1544  2340 I mtkpower_client: [Legacy][PowerHal_Wrap_notifyAppState] com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity pid=9187 state:1
+12-08 16:40:40.455  1544  2340 I game_scn: collectForegroundAppList packName=com.miui.securitycenter, actName=com.miui.permcenter.install.AdbInstallActivity, pid=9187, uid=1000, state:RESUMED
+12-08 16:40:40.456   800   867 I libPowerHal: [perfNotifyAppState] pack:com.miui.securitycenter, act:com.miui.permcenter.install.AdbInstallActivity, state:1, pid:9187, uid:1000, fps:90
+12-08 16:40:40.461  2123  2497 E ActivityManagerWrapper: getRecentTasks: mainTaskId=124   userId=0   baseIntent=Intent { act=android.intent.action.VIEW flag=411041792 cmp=ComponentInfo{com.miui.securi
+12-08 16:40:40.547  9187  9187 D VRI[AdbInstallActivity]: hardware acceleration = true, forceHwAccelerated = false
+12-08 16:40:40.552  1544  2340 D CoreBackPreview: Window{6652374 u0 com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=a
+12-08 16:40:40.563  2123  2123 D RecentsImpl: mActivityStateObserver com.miui.permcenter.install.AdbInstallActivity
+12-08 16:40:40.565  2123  2123 W RecentsImpl: onResumed className=com.miui.permcenter.install.AdbInstallActivity   mIsInAnotherPro=false   isKeyguardLocked=false   mSecuritySpaceGuideShown=false
+12-08 16:40:40.572  1544  3060 I PowerHalWrapper: amsBoostNotify pid:9187,activity:com.miui.permcenter.install.AdbInstallActivity, package:com.miui.securitycenter, mProcessCreatePackcom.miui.securityc
+12-08 16:40:40.572  1544  3060 I mtkpower_client: [Legacy][PowerHal_Wrap_notifyAppState] com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity pid=9187 state:0
+12-08 16:40:40.572  1544  3060 I game_scn: collectForegroundAppList packName=com.miui.securitycenter, actName=com.miui.permcenter.install.AdbInstallActivity, pid=9187, uid=1000, state:PAUSED
+12-08 16:40:40.573   800   867 I libPowerHal: [perfNotifyAppState] pack:com.miui.securitycenter, act:com.miui.permcenter.install.AdbInstallActivity, state:0, pid:9187, uid:1000, fps:90
+12-08 16:40:40.580  2123  2497 E ActivityManagerWrapper: getRecentTasks: mainTaskId=124   userId=0   baseIntent=Intent { act=android.intent.action.VIEW flag=411041792 cmp=ComponentInfo{com.miui.securi
+12-08 16:40:40.583   872  1618 I BufferQueueDebug: [com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity#151](this:0xb400007ee47768b0,id:-1,api:0,p:-1,c:-1) BufferQueue core=(872:/sy
+12-08 16:40:40.600  9187  9187 D VRI[AdbInstallActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:3852 android.view.ViewRootImpl.doTraversal:2587 android.view.ViewRootImpl$Trave
+12-08 16:40:40.601  9187  9187 D VRI[AdbInstallActivity]: vri.Setup new sync id=0 syncSeqId=0
+12-08 16:40:40.614  9187  9238 D BLASTBufferQueue: [VRI[AdbInstallActivity]#3](f:0,a:1) acquireNextBufferLocked size=974x765 mFrameNumber=1 applyTransaction=true mTimestamp=273364662785(auto) mPending
+12-08 16:40:40.616  9187  9187 D VRI[AdbInstallActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:3920 android.view.ViewRootI
+12-08 16:40:40.617  1544  3083 D WindowManager: wms.finishDrawingLocked: mDrawState=COMMIT_DRAW_PENDING Window{6652374 u0 com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity} in Sur
+12-08 16:40:40.624   872   872 D BufferStateLayer: com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity#151 setBuffer frameId=1, bufferId=39457864548367 fenceId=346, w= 974, h=765
+12-08 16:40:40.631  1544  1648 E Pm      : install msg : Failure [INSTALL_CANCELED_BY_USER]
+12-08 16:40:40.631  1544  1648 E PKMSImpl: MIUILOG- assertCallerAndPackage: uid=2000, installerPkg=null, msg=Install canceled by user
+12-08 16:40:40.631  1544  1648 D PackageInstallerSession: Marking session 2078981416 as failed: INSTALL_FAILED_USER_RESTRICTED: Install canceled by user
+12-08 16:40:40.632  9187  9187 E WindowManager: android.view.WindowLeaked: Activity com.miui.permcenter.install.AdbInstallActivity has leaked window DecorView@d391b7c[AdbInstallActivity] that was orig
+12-08 16:40:40.632  9187  9187 E WindowManager: 	at com.miui.permcenter.install.AdbInstallActivity.g0(SourceFile:3)
+12-08 16:40:40.644  9187  9187 D View    : [Warning] assignParent to null: this = DecorView@d391b7c[AdbInstallActivity]
+12-08 16:40:40.645  1544  3036 W InputManager-JNI: Input channel object '6652374 com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity (client)' was disposed without first being remov
+12-08 16:40:40.646  1544  3036 D WindowManager: setParent old=ActivityRecord{2aed22d u0 com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity} t124 f}},new=null,this window=Window{665
+12-08 16:40:40.647  9187  9187 D BLASTBufferQueue: [VRI[AdbInstallActivity]#3](f:0,a:1) destructor()
+12-08 16:40:40.647  9187  9187 D BufferQueueConsumer: [VRI[AdbInstallActivity]#3(BLAST Consumer)3](id:23e300000003,api:0,p:-1,c:9187) disconnect
+12-08 16:40:40.649  1544  3036 D WindowManager: setParent old=Task{2795cf3 #124 type=standard A=1000:com.miui.securitycenter U=0 visible=false visibleRequested=false mode=fullscreen translucent=true s
+12-08 16:40:40.658   872   872 I BufferQueueDebug: [com.miui.securitycenter/com.miui.permcenter.install.AdbInstallActivity#151](this:0xb400007ee47768b0,id:-1,api:0,p:-1,c:872) onDestructor()
+
+# Estado de pantalla en el momento del intento
+  mWakefulness=Awake
+  mStayOnWhilePluggedInSetting=0
+$ adb shell input tap 540 1200
+java.lang.SecurityException: Injecting input events requires the caller (or the source of the instrumentation, if any) to have the INJECT_EVENTS permission.
+
+# Nota: el APK no es el problema. Play Protect lo verificó y aprobó en el mismo
+# intento (logcat completo de las 16:33 en diagnostics/miui-install-report.txt,
+# archivo no versionado):
+#   I VerificationCheck: Verification finished for org.bynex.retro. Result: Pass(reason=SHELL_INSTALL)
+#   I Finsky: VerifyApps: Enforced verdict for org.bynex.retro: VERIFICATION_ALLOW
+# El rechazo ocurre después, en AdbInstallActivity de com.miui.securitycenter.

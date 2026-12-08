@@ -214,7 +214,7 @@ Bloqueado por la compuerta del Sprint 2. No hay ninguna actividad ejecutada: ni 
 | S3-6 | Perfil de arranque y almacenamiento (microSD) | S3-5 | ROMs en microSD y biblioteca completa tras reinicio |
 | S3-7 | Reversión reproducible documentada | S3-4 | Volver a MIUI siguiendo el runbook, probado una vez |
 
-**Nota de alcance:** la licencia del launcher (GPLv3 o Apache-2.0) sigue **sin decidir** y es requisito para distribuir cualquier build. Debe resolverse antes de S3-5, no después.
+**Nota de alcance:** la licencia quedó decidida el 2026-12-08: **Apache-2.0**, con el texto completo en `LICENSE` (G-2 cerrado). RetroArch, GPLv3, se instala aparte y no se empaqueta en la build.
 
 ---
 
@@ -230,7 +230,7 @@ Solo existe la investigación previa (`research/POSTMARKETOS.md`): `mt6768-mainl
 | ID | Ítem | Prioridad | Por qué |
 |---|---|---|---|
 | ~~G-1~~ | ~~Versionar el trabajo del Sprint 1~~ | — | **Cerrado 2026-12-05:** commit `4e0dc17` con 66 archivos y árbol limpio |
-| **G-2** | Decidir e incluir `LICENSE` | P1 | Requisito FOSS del proyecto; el README lo declara pendiente y sin él no se puede distribuir |
+| ~~G-2~~ | ~~Decidir e incluir `LICENSE`~~ | — | **Cerrado 2026-12-08:** licencia **Apache-2.0** decidida; `LICENSE` con el texto oficial en la raíz y README actualizado. RetroArch (GPLv3) queda fuera de la build |
 | ~~G-3~~ | ~~Añadir CI mínimo (`testDebugUnitTest`)~~ | — | **Cerrado 2026-12-05:** `.github/workflows/android-unit-tests.yml` (push/PR/manual, JDK 17, reporte como artefacto) y `gradlew` en modo `100755`. Pendiente de ver solo la primera ejecución real en GitHub Actions |
 | **G-4** | Unificar el relato de versiones/sprints | P2 | Coexisten «Sprint 1.1», 0.2.1/0.2.2/0.2.3 y un `README` que dice 55 pruebas con 9 instrumentadas sin ejecutar; conviene una sola tabla de versiones con su estado |
 
@@ -389,7 +389,7 @@ ignorada). `DatabaseMigrationInstrumentedTest` (5 métodos: ajustes migrados y
 sus tipos, juegos instalados, cola y favoritos, migración no repetida tras
 reiniciar, base nueva vacía) **compila** con
 `compileDebugAndroidTestKotlin` pero **no se ha ejecutado**: hace falta el Redmi
-10. APK **0.2.7-gc4-database**, `versionCode` 9.
+10. APK **0.2.7-gc4-database**, `versionCode` 9, versionado en `db29abd`.
 
 **Bloqueo real:** GC-5 sigue pendiente. No hay proveedor en línea que autorice
 descargas, y la pantalla de descargas solo admite alta manual de un enlace que
@@ -401,7 +401,7 @@ abrir 0.2.7 y ver los datos) exige el teléfono.
 ## 9. Próximos pasos, en orden
 
 1. ~~**G-1** — commit del Sprint 1 y sus evidencias.~~ Hecho en `4e0dc17`.
-2. **G-2** — decidir la licencia (GPLv3 o Apache-2.0) y añadir `LICENSE`; es requisito para distribuir y para S3-5.
+2. ~~**G-2** — decidir la licencia y añadir `LICENSE`;~~ Hecho el 2026-12-08: **Apache-2.0**.
 3. **S1-1 / S1.1-1** — sesión con el teléfono desbloqueado y «Depurar USB (Ajustes de seguridad)» activo: cierra de golpe la aceptación de UI de la biblioteca y habilita las pruebas instrumentadas.
 4. **S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch (núcleo instalado + visor de registro). Es el único bloqueo del Sprint 1 y de todo el proyecto.
 5. **S1-5 / S1-6** — matriz de sistemas y benchmark R1 en cuanto haya un juego en pantalla.

@@ -144,7 +144,7 @@ Para usarla como HOME: Ajustes de Android → Aplicaciones → Aplicación de in
 - Suite JVM (157 pruebas) y CI que ejecuta `testDebugUnitTest` en cada push; las pruebas instrumentadas se lanzan a mano porque dependen del teléfono.
 - La migración a SQLite no borra las preferencias de 0.2.x: siguen en disco como copia de seguridad, pero la app ya no las lee.
 - Aceptación física parcial de 0.2.1-library-fix en el Redmi 10 (escaneo y filtro NES por registro); faltan las pulsaciones de UI y el lanzamiento real de Spacegulls: `diagnostics/sprint1-library-fix-evidence.md`.
-- **Licencia pendiente de decisión** (GPLv3 o Apache-2.0, según `research/AOSP.md` §4.3). Hasta fijarla, el código no debe distribuirse como producto.
+- **Licencia Apache-2.0** (`LICENSE` en la raíz del repositorio, decisión del 2026-12-08). RetroArch sigue siendo GPLv3 y se distribuye aparte: el launcher no lo empaqueta ni enlaza su código.
 
 ---
 

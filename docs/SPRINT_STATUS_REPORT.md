@@ -252,7 +252,7 @@ repositorio, y el prompt prohíbe inventarlos. Se propone el siguiente orden, si
 | **GC-1** | Validación y clasificación: extensión + firma de archivo, CUE/BIN y multidisco, rechazo de ejecutables, ZIP seguro (Zip Slip, bombas) | GC-0 | **Cumplido 2026-12-07:** `MediaValidator` y `ZipSafety` con pruebas JVM de ejecutables, CUE/BIN, M3U multidisco, Zip Slip y bombas |
 | **GC-2** | Cola de descargas, pausa/reanudación, estado persistente, estructura `Downloads/` | GC-1 | **Cumplido 2026-12-07:** descarga autorizada con pausa, reanudación por `Range` y SHA-256 verificado, probada en el Redmi 10 |
 | **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | **Cumplido 2026-12-08 por pruebas JVM:** la descarga completada se valida y se copia a `<raíz>/<sistema>/`, con carátula local y metadatos; la pantalla de descargas queda sin verificar en el dispositivo |
-| **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | Datos de 0.2.x conservados tras migrar |
+| **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | **Cumplido 2026-12-08 con SQLite del framework:** `bynex.db` con `settings`, `installed_games`, `downloads` y `library`; importación única desde las cuatro preferencias de 0.2.x. Prueba instrumentada de migración compilada, sin ejecutar por falta de dispositivo |
 | **GC-5** | Proveedores en línea, uno a uno, con condiciones de uso y API verificadas | GC-0, GC-4 | Ficha por proveedor con URL oficial, licencia y límite de peticiones |
 | **GC-6** | Interfaz Game Center + integración con RetroArch/BIOS | GC-3, GC-5 | Flujo completo en el Redmi 10 con evidencia física |
 
@@ -355,10 +355,48 @@ La pantalla no se ha recorrido en el Redmi 10: no hay servidor HTTPS real ni
 acceso al dispositivo en esta sesión, y el alta manual exige que el usuario
 conozca el hash del archivo.
 
-**Bloqueo real:** GC-4 y GC-5 siguen pendientes. No hay proveedor en línea que
-autorice descargas ni base de datos; la pantalla de descargas solo admite alta
-manual de un enlace que el usuario ya conoce. La interfaz completa del Game
-Center (catálogo, búsqueda en línea, fichas) sigue perteneciendo a GC-6.
+**Evidencia de GC-4 (2026-12-08):** `BynexDatabase.kt` sustituye los cuatro
+archivos de preferencias por una única base SQLite del framework (sin Room ni
+dependencias nuevas, acorde con la regla del proyecto). Esquema 1:
+
+| Tabla | Contenido | Índices |
+|---|---|---|
+| `settings` | clave, valor y tipo (`STRING`/`INT`/`LONG`/`BOOLEAN`/`FLOAT`) | clave primaria |
+| `installed_games` | una fila por juego con título, sistema, licencia, proveedor, URL, hash y fecha | `system_folder`, `installed_at` |
+| `downloads` | una fila por entrada de la cola con el `payload` del codec GC-2 | `updated_at` |
+| `library` | favoritos e historial (formatos de `LibraryCodec`) | clave primaria |
+
+`Settings`, `InstalledGamesStore`, `DownloadStore` y `LibraryStore` mantienen la
+misma API pública, así que la UI no cambia; por dentro leen y escriben en la
+base. La cola se guarda en una transacción (`DELETE` de lo que ya no existe +
+`INSERT OR REPLACE` por entrada), de modo que una interrupción no deja media
+cola. `DownloadCodec` conserva su formato de 14 campos, ahora dentro de
+`downloads.payload`.
+
+**Migración:** al abrir la base la primera vez, `onOpen` importa ajustes
+(incluidos overrides de núcleo y marcas de aviso), metadatos de juegos
+instalados, cola de descargas, favoritos e historial con `INSERT OR IGNORE`, y
+escribe la marca `db.migrated_prefs`. Si la base ya tiene datos, esos ganan:
+una migración repetida nunca pisa lo que el usuario cambió después. Los archivos
+de preferencias **no se borran** a propósito: son la copia de seguridad (y la
+vuelta atrás a una 0.2.x). La conversión pura vive en `PreferenceImport` y
+`SettingsCodec`, así se prueba en la JVM.
+
+Verificación: suite JVM **157/157 en verde** (19 clases), con
+`PreferenceImportTest` 6 (tipos conservados, filas ordenadas, booleanos en
+texto, importación de los cuatro archivos, instalación vacía y cola corrupta
+ignorada). `DatabaseMigrationInstrumentedTest` (5 métodos: ajustes migrados y
+sus tipos, juegos instalados, cola y favoritos, migración no repetida tras
+reiniciar, base nueva vacía) **compila** con
+`compileDebugAndroidTestKotlin` pero **no se ha ejecutado**: hace falta el Redmi
+10. APK **0.2.7-gc4-database**, `versionCode` 9.
+
+**Bloqueo real:** GC-5 sigue pendiente. No hay proveedor en línea que autorice
+descargas, y la pantalla de descargas solo admite alta manual de un enlace que
+el usuario ya conoce. La interfaz completa del Game Center (catálogo, búsqueda
+en línea, fichas) sigue perteneciendo a GC-6. La migración de preferencias a
+SQLite está escrita y probada en JVM, pero su recorrido real (instalar 0.2.6,
+abrir 0.2.7 y ver los datos) exige el teléfono.
 
 ## 9. Próximos pasos, en orden
 
@@ -368,6 +406,8 @@ Center (catálogo, búsqueda en línea, fichas) sigue perteneciendo a GC-6.
 4. **S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch (núcleo instalado + visor de registro). Es el único bloqueo del Sprint 1 y de todo el proyecto.
 5. **S1-5 / S1-6** — matriz de sistemas y benchmark R1 en cuanto haya un juego en pantalla.
 6. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
-7. ~~**GC-3** — conectar la descarga (GC-2) con `MediaValidator` y la instalación en biblioteca.~~ Hecho el 2026-12-08 por pruebas JVM; falta verlo en pantalla. Siguen **GC-4** (base de datos local) y **GC-5** (proveedores en línea con licencia verificada).
+7. ~~**GC-3** — conectar la descarga (GC-2) con `MediaValidator` y la instalación en biblioteca.~~ Hecho el 2026-12-08 por pruebas JVM; falta verlo en pantalla.
+8. ~~**GC-4** — base de datos local con migración.~~ Hecho el 2026-12-08 (`bynex.db`, importación única desde las preferencias 0.2.x); falta ver la migración en el teléfono.
+9. **GC-5** — proveedores en línea con licencia y API verificadas. Es el único bloqueo de producto que queda antes de GC-6.
 
 **Lectura honesta del estado:** la ingeniería del launcher va por delante del objetivo del sprint. Hay correcciones reales, verificadas en el dispositivo y con pruebas; lo que falta es la validación de producto (un juego funcionando y números de rendimiento). Con el criterio actual, **el Sprint 1 no puede declararse completado**, y el proyecto no está en condiciones de abrir el Sprint 2.

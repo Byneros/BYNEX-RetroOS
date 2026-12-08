@@ -32,10 +32,10 @@ class DownloadsInstrumentedTest {
 
     private val body = ByteArray(300_000) { (it % 241).toByte() }
 
+    /** La cola vive en la base de datos desde GC-4: se borra entera. */
     @Before
     fun clearQueue() {
-        context.getSharedPreferences("bynex_downloads", Context.MODE_PRIVATE)
-            .edit().clear().commit()
+        BynexDatabase.reset(context)
     }
 
     private fun request(sha256: String) = DownloadRequest(

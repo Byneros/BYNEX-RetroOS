@@ -11,8 +11,8 @@ android {
         applicationId = "org.bynex.retro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "0.2.6-gc3-install"
+        versionCode = 9
+        versionName = "0.2.7-gc4-database"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

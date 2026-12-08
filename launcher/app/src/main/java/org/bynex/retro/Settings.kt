@@ -2,17 +2,16 @@ package org.bynex.retro
 
 import android.content.Context
 import java.io.File
-import java.net.URLDecoder
-import java.net.URLEncoder
 
 /**
- * Preferencias del launcher. Sin dependencias de AndroidX.
+ * Preferencias del launcher. Desde GC-4 viven en la base de datos local
+ * ([BynexDatabase]); las claves son las mismas que en 0.2.x, así la migración
+ * conserva los ajustes del usuario.
  *
  * La raíz de ROMs es configurable porque RetroArch recibe rutas absolutas; por
  * defecto se intentan rutas habituales de almacenamiento interno y microSD.
  */
 object Settings {
-    private const val PREFS = "bynex_retro"
     private const val KEY_ROM_ROOT = "rom_root"
     private const val KEY_DEPTH = "scan_depth"
     private const val KEY_IMMERSIVE = "immersive"
@@ -24,14 +23,13 @@ object Settings {
     private const val KEY_CORES_DIR = "retroarch_cores_dir"
     private const val KEY_CORE_ACK_PREFIX = "core_ack_unverified_"
 
-    private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun db(context: Context): BynexDatabase = BynexDatabase.get(context)
 
     fun romRoot(context: Context): String =
-        prefs(context).getString(KEY_ROM_ROOT, "")?.trim().orEmpty()
+        db(context).setting(KEY_ROM_ROOT)?.value?.trim().orEmpty()
 
     fun setRomRoot(context: Context, path: String) {
-        prefs(context).edit().putString(KEY_ROM_ROOT, path.trim()).apply()
+        db(context).putSetting(KEY_ROM_ROOT, path.trim())
     }
 
     /**
@@ -63,55 +61,51 @@ object Settings {
      * escanear sin que el usuario tenga que pulsar «Actualizar».
      */
     fun libraryRevision(context: Context): Long =
-        prefs(context).getLong(KEY_LIBRARY_REVISION, 0L)
+        db(context).setting(KEY_LIBRARY_REVISION)?.long() ?: 0L
 
     fun bumpLibraryRevision(context: Context) {
-        prefs(context).edit()
-            .putLong(KEY_LIBRARY_REVISION, libraryRevision(context) + 1)
-            .apply()
+        db(context).putSetting(KEY_LIBRARY_REVISION, libraryRevision(context) + 1)
     }
 
     /** 0 = solo carpeta de sistema; 1-2 = subcarpetas adicionales. */
     fun scanDepth(context: Context): Int =
-        prefs(context).getInt(KEY_DEPTH, 0).coerceIn(0, 2)
+        (db(context).setting(KEY_DEPTH)?.int() ?: 0).coerceIn(0, 2)
 
     fun setScanDepth(context: Context, depth: Int) {
-        prefs(context).edit().putInt(KEY_DEPTH, depth.coerceIn(0, 2)).apply()
+        db(context).putSetting(KEY_DEPTH, depth.coerceIn(0, 2))
     }
 
     fun immersive(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_IMMERSIVE, true)
+        db(context).setting(KEY_IMMERSIVE)?.boolean() ?: true
 
     fun setImmersive(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_IMMERSIVE, enabled).apply()
+        db(context).putSetting(KEY_IMMERSIVE, enabled)
     }
 
     fun sortOrder(context: Context): SortOrder =
-        runCatching {
-            SortOrder.valueOf(prefs(context).getString(KEY_SORT, SortOrder.NAME.name)!!)
-        }.getOrDefault(SortOrder.NAME)
+        db(context).setting(KEY_SORT)?.value?.let {
+            runCatching { SortOrder.valueOf(it) }.getOrNull()
+        } ?: SortOrder.NAME
 
     fun setSortOrder(context: Context, order: SortOrder) {
-        prefs(context).edit().putString(KEY_SORT, order.name).apply()
+        db(context).putSetting(KEY_SORT, order.name)
     }
 
     fun systemFilter(context: Context): RetroSystem? =
-        prefs(context).getString(KEY_SYSTEM_FILTER, null)?.let {
+        db(context).setting(KEY_SYSTEM_FILTER)?.value?.let {
             runCatching { RetroSystem.valueOf(it) }.getOrNull()
         }
 
     fun setSystemFilter(context: Context, system: RetroSystem?) {
-        prefs(context).edit().apply {
-            if (system == null) remove(KEY_SYSTEM_FILTER)
-            else putString(KEY_SYSTEM_FILTER, system.name)
-        }.apply()
+        if (system == null) db(context).removeSetting(KEY_SYSTEM_FILTER)
+        else db(context).putSetting(KEY_SYSTEM_FILTER, system.name)
     }
 
     fun favoritesOnly(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_FAVORITES_ONLY, false)
+        db(context).setting(KEY_FAVORITES_ONLY)?.boolean() ?: false
 
     fun setFavoritesOnly(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_FAVORITES_ONLY, enabled).apply()
+        db(context).putSetting(KEY_FAVORITES_ONLY, enabled)
     }
 
     /**
@@ -120,41 +114,37 @@ object Settings {
      * Android (`*_libretro_android.so`).
      */
     fun coreFor(context: Context, system: RetroSystem): String =
-        prefs(context).getString(KEY_CORE_PREFIX + system.name, null)
-            ?.takeIf { it.isNotBlank() }
+        db(context).setting(KEY_CORE_PREFIX + system.name)?.value?.takeIf { it.isNotBlank() }
             ?: system.core
 
     fun setCoreFor(context: Context, system: RetroSystem, core: String) {
-        prefs(context).edit().apply {
-            if (core.isBlank()) remove(KEY_CORE_PREFIX + system.name)
-            else putString(KEY_CORE_PREFIX + system.name, core.trim())
-        }.apply()
+        val key = KEY_CORE_PREFIX + system.name
+        if (core.isBlank()) db(context).removeSetting(key)
+        else db(context).putSetting(key, core.trim())
     }
 
     fun resetCore(context: Context, system: RetroSystem) {
-        prefs(context).edit().remove(KEY_CORE_PREFIX + system.name).apply()
+        db(context).removeSetting(KEY_CORE_PREFIX + system.name)
     }
 
     /**
      * Núcleo efectivo de un juego: el del archivo concreto si lo hay, si no el
-     * del sistema. La ruta se codifica para no romper la clave de preferencias.
+     * del sistema. La ruta se codifica para no romper la clave del ajuste.
      */
     fun coreFor(context: Context, rom: Rom): String =
         coreOverride(context, rom.file.absolutePath) ?: coreFor(context, rom.system)
 
     fun coreOverride(context: Context, romPath: String): String? =
-        prefs(context).getString(CoreOverrideKeys.key(romPath), null)
-            ?.takeIf { it.isNotBlank() }
+        db(context).setting(CoreOverrideKeys.key(romPath))?.value?.takeIf { it.isNotBlank() }
 
     fun setCoreOverride(context: Context, romPath: String, core: String) {
-        prefs(context).edit().apply {
-            if (core.isBlank()) remove(CoreOverrideKeys.key(romPath))
-            else putString(CoreOverrideKeys.key(romPath), core.trim())
-        }.apply()
+        val key = CoreOverrideKeys.key(romPath)
+        if (core.isBlank()) db(context).removeSetting(key)
+        else db(context).putSetting(key, core.trim())
     }
 
     fun clearCoreOverride(context: Context, romPath: String) {
-        prefs(context).edit().remove(CoreOverrideKeys.key(romPath)).apply()
+        db(context).removeSetting(CoreOverrideKeys.key(romPath))
     }
 
     /**
@@ -163,20 +153,21 @@ object Settings {
      * juego. La marca es por nombre de núcleo, no global.
      */
     fun isCoreWarningAcknowledged(context: Context, coreName: String): Boolean =
-        prefs(context).getBoolean(KEY_CORE_ACK_PREFIX + coreName, false)
+        db(context).setting(KEY_CORE_ACK_PREFIX + coreName)?.boolean() ?: false
 
     fun acknowledgeCoreWarning(context: Context, coreName: String) {
-        prefs(context).edit().putBoolean(KEY_CORE_ACK_PREFIX + coreName, true).apply()
+        db(context).putSetting(KEY_CORE_ACK_PREFIX + coreName, true)
     }
 
     fun clearCoreWarning(context: Context, coreName: String) {
-        prefs(context).edit().remove(KEY_CORE_ACK_PREFIX + coreName).apply()
+        db(context).removeSetting(KEY_CORE_ACK_PREFIX + coreName)
     }
 
     /** Overrides por juego: ruta absoluta → núcleo. */
     fun romOverrides(context: Context): Map<String, String> = buildMap {
-        for ((key, value) in prefs(context).all) {
-            if (value !is String || value.isBlank()) continue
+        for ((key, row) in db(context).settings()) {
+            val value = row.value
+            if (value.isBlank()) continue
             val path = CoreOverrideKeys.pathOf(key) ?: continue
             put(path, value)
         }
@@ -187,12 +178,11 @@ object Settings {
      * que declare RetroArch o la predeterminada del paquete.
      */
     fun retroarchCoresDir(context: Context): String =
-        prefs(context).getString(KEY_CORES_DIR, "")?.trim().orEmpty()
+        db(context).setting(KEY_CORES_DIR)?.value?.trim().orEmpty()
 
     fun setRetroarchCoresDir(context: Context, path: String) {
-        prefs(context).edit().apply {
-            if (path.isBlank()) remove(KEY_CORES_DIR) else putString(KEY_CORES_DIR, path.trim())
-        }.apply()
+        if (path.isBlank()) db(context).removeSetting(KEY_CORES_DIR)
+        else db(context).putSetting(KEY_CORES_DIR, path.trim())
     }
 
     fun exportPayload(context: Context): Map<String, String> = buildMap {
@@ -203,8 +193,9 @@ object Settings {
         put("sort", sortOrder(context).name)
         put("favorites_only", favoritesOnly(context).toString())
         systemFilter(context)?.let { put("system_filter", it.name) }
+        val rows = db(context).settings()
         for (system in RetroSystem.entries) {
-            val core = prefs(context).getString(KEY_CORE_PREFIX + system.name, null)
+            val core = rows[KEY_CORE_PREFIX + system.name]?.value
             if (core != null) put("core_" + system.name.lowercase(), core)
         }
         romOverrides(context).toSortedMap().entries.forEachIndexed { index, (path, core) ->
@@ -241,8 +232,8 @@ object CoreOverrideKeys {
     fun coreFromExportValue(value: String): String =
         value.substringAfter(EXPORT_SEPARATOR, "").trim()
 
-    fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
+    fun encode(value: String): String = java.net.URLEncoder.encode(value, "UTF-8")
 
     private fun decode(value: String): String? =
-        runCatching { URLDecoder.decode(value, "UTF-8") }.getOrNull()
+        runCatching { java.net.URLDecoder.decode(value, "UTF-8") }.getOrNull()
 }

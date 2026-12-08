@@ -50,12 +50,15 @@ object LibraryCodec {
         runCatching { URLDecoder.decode(value, "UTF-8") }.getOrNull()
 }
 
-/** Persistencia local de la biblioteca. Nunca sale del dispositivo. */
+/**
+ * Persistencia local de la biblioteca. Nunca sale del dispositivo; desde GC-4
+ * favoritos e historial son filas de la base de datos ([BynexDatabase]).
+ */
 class LibraryStore(context: Context) {
-    private val prefs = context.getSharedPreferences("bynex_library", Context.MODE_PRIVATE)
+    private val db = BynexDatabase.get(context)
 
     fun favorites(): Set<String> =
-        LibraryCodec.decodePaths(prefs.getString(KEY_FAVORITES, null))
+        LibraryCodec.decodePaths(db.libraryValue(LegacyPreferences.FAVORITES))
 
     fun isFavorite(path: String): Boolean = path in favorites()
 
@@ -67,12 +70,12 @@ class LibraryStore(context: Context) {
         } else {
             false
         }
-        prefs.edit().putString(KEY_FAVORITES, LibraryCodec.encodePaths(set)).apply()
+        db.putLibraryValue(LegacyPreferences.FAVORITES, LibraryCodec.encodePaths(set))
         return nowFavorite
     }
 
     fun history(): List<HistoryEntry> =
-        LibraryCodec.decodeHistory(prefs.getString(KEY_HISTORY, null))
+        LibraryCodec.decodeHistory(db.libraryValue(LegacyPreferences.HISTORY))
 
     fun recentPaths(limit: Int = MAX_HISTORY): List<String> =
         history().take(limit).map { it.path }
@@ -80,11 +83,11 @@ class LibraryStore(context: Context) {
     fun recordPlayed(path: String, whenMillis: Long = System.currentTimeMillis()) {
         val entries = history().filter { it.path != path }
         val updated = (listOf(HistoryEntry(path, whenMillis)) + entries).take(MAX_HISTORY)
-        prefs.edit().putString(KEY_HISTORY, LibraryCodec.encodeHistory(updated)).apply()
+        db.putLibraryValue(LegacyPreferences.HISTORY, LibraryCodec.encodeHistory(updated))
     }
 
     fun clearHistory() {
-        prefs.edit().remove(KEY_HISTORY).apply()
+        db.removeLibraryValue(LegacyPreferences.HISTORY)
     }
 
     fun exportPayload(): Map<String, String> = mapOf(
@@ -93,10 +96,8 @@ class LibraryStore(context: Context) {
     )
 
     fun importPayload(favoritesRaw: String?, historyRaw: String?) {
-        prefs.edit().apply {
-            if (favoritesRaw != null) putString(KEY_FAVORITES, favoritesRaw)
-            if (historyRaw != null) putString(KEY_HISTORY, historyRaw)
-        }.apply()
+        if (favoritesRaw != null) db.putLibraryValue(LegacyPreferences.FAVORITES, favoritesRaw)
+        if (historyRaw != null) db.putLibraryValue(LegacyPreferences.HISTORY, historyRaw)
     }
 
     fun importFromFile(uri: Uri, resolver: android.content.ContentResolver) {
@@ -123,8 +124,6 @@ class LibraryStore(context: Context) {
     }
 
     companion object {
-        private const val KEY_FAVORITES = "favorites"
-        private const val KEY_HISTORY = "history"
         const val MAX_HISTORY = 50
     }
 }

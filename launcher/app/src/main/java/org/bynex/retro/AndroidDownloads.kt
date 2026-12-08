@@ -5,20 +5,16 @@ import android.os.Environment
 import java.io.File
 
 /**
- * Persistencia de la cola GC-2. Igual que [LibraryStore] usa preferencias
- * locales: nada sale del dispositivo.
+ * Persistencia de la cola GC-2. Desde GC-4 vive en la base de datos local
+ * ([BynexDatabase]), una fila por entrada: nada sale del dispositivo.
  */
 class DownloadStore(context: Context) {
-    private val prefs = context.getSharedPreferences("bynex_downloads", Context.MODE_PRIVATE)
+    private val db = BynexDatabase.get(context)
 
-    fun load(): DownloadQueue = DownloadQueue(DownloadCodec.decode(prefs.getString(KEY_QUEUE, null)))
+    fun load(): DownloadQueue = DownloadQueue(db.downloadEntries())
 
     fun save(queue: DownloadQueue) {
-        prefs.edit().putString(KEY_QUEUE, DownloadCodec.encode(queue.all())).apply()
-    }
-
-    companion object {
-        private const val KEY_QUEUE = "queue"
+        db.saveDownloads(queue)
     }
 }
 

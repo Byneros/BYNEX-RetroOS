@@ -71,29 +71,22 @@ object InstalledGameCodec {
     private fun decodePart(value: String): String = URLDecoder.decode(value, "UTF-8")
 }
 
-/** Persistencia local de esos metadatos; nunca sale del dispositivo. */
+/**
+ * Persistencia local de esos metadatos; nunca sale del dispositivo. Desde GC-4
+ * cada juego es una fila de `installed_games`, no una línea de una preferencia.
+ */
 class InstalledGamesStore(context: Context) {
-    private val prefs = context.getSharedPreferences("bynex_installed", Context.MODE_PRIVATE)
+    private val db = BynexDatabase.get(context)
 
-    fun all(): Map<String, InstalledGame> = InstalledGameCodec.decode(prefs.getString(KEY, null))
+    fun all(): Map<String, InstalledGame> = db.installedGames()
 
     fun get(path: String): InstalledGame? = all()[path]
 
     fun record(game: InstalledGame) {
-        if (game.path.isBlank()) return
-        val games = all().toMutableMap()
-        games[game.path] = game
-        prefs.edit().putString(KEY, InstalledGameCodec.encode(games.values)).apply()
+        db.recordInstalled(game)
     }
 
     fun forget(path: String) {
-        val games = all().toMutableMap()
-        if (games.remove(path) != null) {
-            prefs.edit().putString(KEY, InstalledGameCodec.encode(games.values)).apply()
-        }
-    }
-
-    companion object {
-        private const val KEY = "games"
+        db.forgetInstalled(path)
     }
 }

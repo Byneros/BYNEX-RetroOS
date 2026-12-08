@@ -2,7 +2,7 @@
 
 Aplicación Android mínima que actúa como **HOME** del teléfono y lanza ROMs en RetroArch. Es la materialización de `research/AOSP.md` §4.3 y de la arquitectura de `reports/FEASIBILITY_REPORT.md` §5.
 
-**Estado:** compila correctamente (`app-debug.apk`, 2 304 562 bytes, versión **0.2.6-gc3-install**, `versionCode` 8) con Gradle 8.8, AGP 8.5.2, JDK 22 y SDK 34, con **151 pruebas unitarias en verde** y una prueba instrumentada nueva de la instalación GC-3 (`LibraryInstallInstrumentedTest`, 6 métodos) que compila pero aún no se ha ejecutado en el teléfono. **Biblioteca verificada en el Redmi 10** (`21061119AL`, Android 13): `SCAN_END status=READY accepted=4` y filtro NES + búsqueda comprobados en pantalla (`diagnostics/screens/16-bynex-busqueda-catalogo.png`). **El lanzamiento de Spacegulls ya se ejecuta**: la pantalla negra era RetroArch 1.22.2 sin permisos de almacenamiento; con la ROM por SAF arranca con imagen y audio (`diagnostics/saf-launch-evidence-2026-12-07.md`), pendiente la confirmación táctil de controles. **GC-2 (gestor de descargas)** implementado y probado en el dispositivo: pausa, reanudación por `Range` y SHA-256 verificado en `Download/BYNEX/Downloads/…`. **GC-3 (instalación en biblioteca)** conecta esa descarga con `MediaValidator`, copia la ROM a `<raíz>/<sistema>/`, la carátula local a `covers/` y guarda los metadatos del juego; queda cubierto por pruebas JVM y por `LibraryInstallInstrumentedTest` sobre el almacenamiento del dispositivo, pero no por un flujo verificado en pantalla. El contrato de RetroArch está en `docs/RETROARCH_INTEGRATION.md`, la corrección de la biblioteca en `docs/LIBRARY_ROOT_CAUSE_REPORT.md` y la aceptación pendiente de UI en `docs/MIUI_ACCEPTANCE_GUIDE.md`.
+**Estado:** compila correctamente (`app-debug.apk`, 2 313 986 bytes, versión **0.2.7-gc4-database**, `versionCode` 9) con Gradle 8.8, AGP 8.5.2, JDK 22 y SDK 34, con **157 pruebas unitarias en verde**. Dos clases instrumentadas nuevas (`LibraryInstallInstrumentedTest` 6 métodos y `DatabaseMigrationInstrumentedTest` 5 métodos) compilan pero aún no se han ejecutado en el teléfono. **Biblioteca verificada en el Redmi 10** (`21061119AL`, Android 13): `SCAN_END status=READY accepted=4` y filtro NES + búsqueda comprobados en pantalla (`diagnostics/screens/16-bynex-busqueda-catalogo.png`). **El lanzamiento de Spacegulls ya se ejecuta**: la pantalla negra era RetroArch 1.22.2 sin permisos de almacenamiento; con la ROM por SAF arranca con imagen y audio (`diagnostics/saf-launch-evidence-2026-12-07.md`), pendiente la confirmación táctil de controles. **GC-2 (gestor de descargas)** implementado y probado en el dispositivo: pausa, reanudación por `Range` y SHA-256 verificado en `Download/BYNEX/Downloads/…`. **GC-3 (instalación en biblioteca)** conecta esa descarga con `MediaValidator`, copia la ROM a `<raíz>/<sistema>/`, la carátula local a `covers/` y guarda los metadatos del juego; queda cubierto por pruebas JVM y por `LibraryInstallInstrumentedTest` sobre el almacenamiento del dispositivo, pero no por un flujo verificado en pantalla. **GC-4 (base de datos local)** sustituye los cuatro `SharedPreferences` por `bynex.db` (SQLite del framework, sin dependencias nuevas) e importa una sola vez ajustes, favoritos, historial, cola y metadatos de 0.2.x; el recorrido real de la migración tampoco se ha probado en el teléfono. El contrato de RetroArch está en `docs/RETROARCH_INTEGRATION.md`, la corrección de la biblioteca en `docs/LIBRARY_ROOT_CAUSE_REPORT.md` y la aceptación pendiente de UI en `docs/MIUI_ACCEPTANCE_GUIDE.md`.
 
 ---
 
@@ -25,7 +25,8 @@ Aplicación Android mínima que actúa como **HOME** del teléfono y lanza ROMs 
 | Instalación en biblioteca (GC-3) | `LibraryInstall.kt` + `InstalledGames.kt` | Valida el archivo con `MediaValidator`, exige el SHA-256 declarado, copia a `<raíz>/<sistema>/` con pistas de CUE/BIN, copia la carátula local a `covers/` y registra título, licencia, proveedor, hash y fecha |
 | Núcleo por juego | Menú de la ROM (pulsación larga) | Override por archivo; precedencia juego > sistema > recomendado |
 | Abrir con | `EmulatorLauncher.openWith` + `res/xml/file_paths.xml` | Botón «Abrir con» en cada fila o pulsación larga: selector del sistema con la ROM como `content://` (FileProvider) |
-| Ajustes | `Settings.kt` + diálogo | Ruta raíz de ROMs persistida en `SharedPreferences` |
+| Ajustes | `Settings.kt` + diálogo | Ruta raíz de ROMs, profundidad, filtros y núcleos persistidos en la base local |
+| Datos locales (GC-4) | `BynexDatabase.kt` | SQLite `bynex.db`: ajustes con tipo, juegos instalados, cola de descargas, favoritos e historial, con migración única desde las preferencias de 0.2.x |
 
 Única dependencia del APK: `androidx.core` (FileProvider). Sin cuentas, sin telemetría y sin servicios de terceros: la red solo se usa para descargar contenido libre y autorizado por HTTPS (GC-2). JUnit y AndroidX Test se usan solo en los tests.
 
@@ -97,7 +98,7 @@ powershell -ExecutionPolicy Bypass -File scripts/diagnose-library.ps1 -LaunchApp
 adb logcat -s BYNEX_SCAN:V
 ```
 
-Tests unitarios del escaneo, del catálogo, de las descargas y de la instalación (JVM, sin emulador ni dispositivo; 151 pruebas, incluidas las del transporte HTTP con un servidor local):
+Tests unitarios del escaneo, del catálogo, de las descargas, de la instalación y de la migración de preferencias (JVM, sin emulador ni dispositivo; 157 pruebas, incluidas las del transporte HTTP con un servidor local):
 
 ```bash
 cd launcher
@@ -140,7 +141,8 @@ Para usarla como HOME: Ajustes de Android → Aplicaciones → Aplicación de in
 - Si no hay ninguno de los dos emuladores, se muestra un aviso.
 - El selector muestra las apps que declaren `ACTION_VIEW` para el MIME del sistema; si ninguna, reintenta con `*/*`. Algunos emuladores solo aceptan rutas, no `content://`.
 - El `root-path` del FileProvider expone cualquier ruta legible por la app (necesario para microSD); el provider no está exportado y solo concede lectura por intent.
-- Suite JVM (151 pruebas) y CI que ejecuta `testDebugUnitTest` en cada push; las pruebas instrumentadas se lanzan a mano porque dependen del teléfono.
+- Suite JVM (157 pruebas) y CI que ejecuta `testDebugUnitTest` en cada push; las pruebas instrumentadas se lanzan a mano porque dependen del teléfono.
+- La migración a SQLite no borra las preferencias de 0.2.x: siguen en disco como copia de seguridad, pero la app ya no las lee.
 - Aceptación física parcial de 0.2.1-library-fix en el Redmi 10 (escaneo y filtro NES por registro); faltan las pulsaciones de UI y el lanzamiento real de Spacegulls: `diagnostics/sprint1-library-fix-evidence.md`.
 - **Licencia pendiente de decisión** (GPLv3 o Apache-2.0, según `research/AOSP.md` §4.3). Hasta fijarla, el código no debe distribuirse como producto.
 

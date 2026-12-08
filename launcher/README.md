@@ -2,7 +2,22 @@
 
 Aplicación Android mínima que actúa como **HOME** del teléfono y lanza ROMs en RetroArch. Es la materialización de `research/AOSP.md` §4.3 y de la arquitectura de `reports/FEASIBILITY_REPORT.md` §5.
 
-**Estado:** compila correctamente (`app-debug.apk`, 2 313 986 bytes, versión **0.2.7-gc4-database**, `versionCode` 9) con Gradle 8.8, AGP 8.5.2, JDK 22 y SDK 34, con **157 pruebas unitarias en verde**. Dos clases instrumentadas nuevas (`LibraryInstallInstrumentedTest` 6 métodos y `DatabaseMigrationInstrumentedTest` 5 métodos) compilan pero aún no se han ejecutado en el teléfono. **Biblioteca verificada en el Redmi 10** (`21061119AL`, Android 13): `SCAN_END status=READY accepted=4` y filtro NES + búsqueda comprobados en pantalla (`diagnostics/screens/16-bynex-busqueda-catalogo.png`). **El lanzamiento de Spacegulls ya se ejecuta**: la pantalla negra era RetroArch 1.22.2 sin permisos de almacenamiento; con la ROM por SAF arranca con imagen y audio (`diagnostics/saf-launch-evidence-2026-12-07.md`), pendiente la confirmación táctil de controles. **GC-2 (gestor de descargas)** implementado y probado en el dispositivo: pausa, reanudación por `Range` y SHA-256 verificado en `Download/BYNEX/Downloads/…`. **GC-3 (instalación en biblioteca)** conecta esa descarga con `MediaValidator`, copia la ROM a `<raíz>/<sistema>/`, la carátula local a `covers/` y guarda los metadatos del juego; queda cubierto por pruebas JVM y por `LibraryInstallInstrumentedTest` sobre el almacenamiento del dispositivo, pero no por un flujo verificado en pantalla. **GC-4 (base de datos local)** sustituye los cuatro `SharedPreferences` por `bynex.db` (SQLite del framework, sin dependencias nuevas) e importa una sola vez ajustes, favoritos, historial, cola y metadatos de 0.2.x; el recorrido real de la migración tampoco se ha probado en el teléfono. El contrato de RetroArch está en `docs/RETROARCH_INTEGRATION.md`, la corrección de la biblioteca en `docs/LIBRARY_ROOT_CAUSE_REPORT.md` y la aceptación pendiente de UI en `docs/MIUI_ACCEPTANCE_GUIDE.md`.
+**Estado:** compila correctamente (`app-debug.apk`, 2 356 705 bytes, versión **0.3.0-game-center**, `versionCode` 10) con Gradle 8.8, AGP 8.5.2, JDK 22 y SDK 34, con **173 pruebas unitarias en verde** (20 clases). Nueve clases instrumentadas (25 métodos) compilan pero aún no se han ejecutado en el teléfono. **Biblioteca verificada en el Redmi 10** (`21061119AL`, Android 13): `SCAN_END status=READY accepted=4` y filtro NES + búsqueda comprobados en pantalla (`diagnostics/screens/16-bynex-busqueda-catalogo.png`). **El lanzamiento de Spacegulls ya se ejecuta**: la pantalla negra era RetroArch 1.22.2 sin permisos de almacenamiento; con la ROM por SAF arranca con imagen y audio (`diagnostics/saf-launch-evidence-2026-12-07.md`), pendiente la confirmación táctil de controles. **GC-2 (gestor de descargas)** implementado y probado en el dispositivo: pausa, reanudación por `Range` y SHA-256 verificado en `Download/BYNEX/Downloads/…`. **GC-3 (instalación en biblioteca)** conecta esa descarga con `MediaValidator`, copia la ROM a `<raíz>/<sistema>/`, la carátula local a `covers/` y guarda los metadatos del juego; queda cubierto por pruebas JVM y por `LibraryInstallInstrumentedTest` sobre el almacenamiento del dispositivo, pero no por un flujo verificado en pantalla. **GC-4 (base de datos local)** sustituye los cuatro `SharedPreferences` por `bynex.db` (SQLite del framework, sin dependencias nuevas) e importa una sola vez ajustes, favoritos, historial, cola y metadatos de 0.2.x; el recorrido real de la migración tampoco se ha probado en el teléfono. **GC-6 (Game Center)** añade la pantalla «Catálogo»: búsqueda, filtro por sistema, orden, paginación y ficha con la acción disponible (jugar, descargar o abrir tienda) sobre los proveedores locales (`LocalRomProvider` y, si existe, `assets/catalog.json`); está cubierta por pruebas JVM, sin recorrido en pantalla. El contrato de RetroArch está en `docs/RETROARCH_INTEGRATION.md`, la corrección de la biblioteca en `docs/LIBRARY_ROOT_CAUSE_REPORT.md`, la aceptación pendiente de UI en `docs/MIUI_ACCEPTANCE_GUIDE.md` y la sesión de verificación en `docs/DEVICE_SESSION_RUNBOOK.md`.
+
+### Versiones
+
+Una sola tabla para todo el proyecto; el detalle por sprint sigue en `docs/SPRINT_STATUS_REPORT.md`.
+
+| Versión | `versionCode` | Hito | Verificación |
+|---|---|---|---|
+| 0.2.1-library-fix | 3 | Escaneo con diagnóstico, estados de fallo, «Actualizar» y filtros | Dispositivo (parcial: falta la aceptación táctil) |
+| 0.2.2-core-warning | 4 | Aviso de núcleo no verificado antes de lanzar | Compila; diálogo sin ver en pantalla |
+| 0.2.3-core-check | 5 | Botón «Comprobar núcleo NES» en Ajustes | Compila; botón sin ver en pantalla |
+| 0.2.4-saf | 6 | Lanzamiento por SAF: resuelve la pantalla negra | Dispositivo: imagen y audio (`diagnostics/saf-launch-evidence-2026-12-07.md`) |
+| 0.2.5-downloads | 7 | Cola de descargas GC-2 con pausa, `Range` y SHA-256 | Dispositivo: 2/2 instrumentadas |
+| 0.2.6-gc3-install | 8 | Instalación GC-3 en la biblioteca con carátula y metadatos | JVM 11 pruebas; pantalla sin ver |
+| 0.2.7-gc4-database | 9 | SQLite `bynex.db` con migración única desde 0.2.x | JVM 6 pruebas; migración sin recorrer en el teléfono |
+| 0.3.0-game-center | 10 | Game Center GC-6 sobre proveedores locales | JVM 16 pruebas; pantalla sin ver |
 
 ---
 
@@ -21,6 +36,7 @@ Aplicación Android mínima que actúa como **HOME** del teléfono y lanza ROMs 
 | Contrato RetroArch | `RetroArchContract.kt` | Componente, extras y resolución de la carpeta de núcleos (config → `retroarch.cfg` → `/data/user/0/<pkg>/cores`) |
 | Diagnóstico | `LaunchLog.kt` + Ajustes | Estados `INTENT_SENT`/`EMULATOR_OPENED`/`RUN_UNCONFIRMED`/`RUN_CONFIRMED`, sin datos personales |
 | Cola de descargas (GC-2) | `Downloads.kt` + `DownloadEngine.kt` + `AndroidDownloads.kt` | Solo autoriza licencia libre + HTTPS + SHA-256; pausa y reanudación por `Range` sobre un `.part`, hash verificado antes de instalar en `Download/BYNEX/Downloads/<proveedor>/<sistema>/` |
+| Game Center (GC-6) | `GameCenter.kt` + `GameCenterActivity.kt` + `activity_game_center.xml` | Catálogo unificado de los proveedores locales: búsqueda, filtro por sistema, orden, paginación y ficha con la acción disponible (jugar, descargar con formulario prellenado o abrir tienda) y el motivo cuando no hay ninguna |
 | Pantalla de descargas | `DownloadsActivity.kt` + `activity_downloads.xml` | Cola visible con progreso, pausar/reanudar/cancelar/quitar, alta manual de un enlace autorizado (URL HTTPS + SHA-256 + licencia confirmada) e instalación en la biblioteca al completarse |
 | Instalación en biblioteca (GC-3) | `LibraryInstall.kt` + `InstalledGames.kt` | Valida el archivo con `MediaValidator`, exige el SHA-256 declarado, copia a `<raíz>/<sistema>/` con pistas de CUE/BIN, copia la carátula local a `covers/` y registra título, licencia, proveedor, hash y fecha |
 | Núcleo por juego | Menú de la ROM (pulsación larga) | Override por archivo; precedencia juego > sistema > recomendado |
@@ -98,7 +114,7 @@ powershell -ExecutionPolicy Bypass -File scripts/diagnose-library.ps1 -LaunchApp
 adb logcat -s BYNEX_SCAN:V
 ```
 
-Tests unitarios del escaneo, del catálogo, de las descargas, de la instalación y de la migración de preferencias (JVM, sin emulador ni dispositivo; 157 pruebas, incluidas las del transporte HTTP con un servidor local):
+Tests unitarios del escaneo, del catálogo, de las descargas, de la instalación, de la migración de preferencias y del Game Center (JVM, sin emulador ni dispositivo; 173 pruebas, incluidas las del transporte HTTP con un servidor local):
 
 ```bash
 cd launcher
@@ -141,7 +157,8 @@ Para usarla como HOME: Ajustes de Android → Aplicaciones → Aplicación de in
 - Si no hay ninguno de los dos emuladores, se muestra un aviso.
 - El selector muestra las apps que declaren `ACTION_VIEW` para el MIME del sistema; si ninguna, reintenta con `*/*`. Algunos emuladores solo aceptan rutas, no `content://`.
 - El `root-path` del FileProvider expone cualquier ruta legible por la app (necesario para microSD); el provider no está exportado y solo concede lectura por intent.
-- Suite JVM (157 pruebas) y CI que ejecuta `testDebugUnitTest` en cada push; las pruebas instrumentadas se lanzan a mano porque dependen del teléfono.
+- Suite JVM (173 pruebas) y CI que ejecuta `testDebugUnitTest` en cada push; las pruebas instrumentadas se lanzan a mano porque dependen del teléfono.
+- El Game Center no tiene catálogo en línea (GC-5) ni un `assets/catalog.json` incluido: sin ese archivo solo muestra las ROMs del dispositivo, y su pantalla no se ha recorrido en el Redmi 10.
 - La migración a SQLite no borra las preferencias de 0.2.x: siguen en disco como copia de seguridad, pero la app ya no las lee.
 - Aceptación física parcial de 0.2.1-library-fix en el Redmi 10 (escaneo y filtro NES por registro); faltan las pulsaciones de UI y el lanzamiento real de Spacegulls: `diagnostics/sprint1-library-fix-evidence.md`.
 - **Licencia Apache-2.0** (`LICENSE` en la raíz del repositorio, decisión del 2026-12-08). RetroArch sigue siendo GPLv3 y se distribuye aparte: el launcher no lo empaqueta ni enlaza su código.

@@ -83,5 +83,12 @@
             android:exported="false"
             android:label="@string/downloads_title"
             android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".GameCenterActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/game_center_title"
+            android:screenOrientation="landscape" />
     </application>
 </manifest>

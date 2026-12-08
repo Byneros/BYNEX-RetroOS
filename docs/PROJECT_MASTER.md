@@ -156,11 +156,40 @@ Implicaría, como mínimo: port de U-Boot/TF-A para el bootloader MediaTek, árb
 | Fase | Objetivo | Entregable | Criterio de salida |
 |---|---|---|---|
 | **Sprint 0 (este)** | Auditoría de viabilidad | Documentos + script de diagnóstico | Informe firmado con recomendación |
-| **Sprint 1** | Medición real en el dispositivo, sin modificarlo | `diagnostics/` con JSON y MD del script; benchmark de emuladores instalados manualmente por el usuario; corrección de la integración con RetroArch y sus evidencias (`docs/RETROARCH_INTEGRATION.md`, `docs/ROOT_CAUSE_REPORT.md`, `diagnostics/sprint1-retroarch-evidence.md`); corrección de la biblioteca 0.2.1-library-fix (`docs/LIBRARY_ROOT_CAUSE_REPORT.md`, `diagnostics/sprint1-library-fix-evidence.md`, `scripts/diagnose-library.ps1`) | Identidad y hardware confirmados; biblioteca y filtro NES verificados en el dispositivo (`diagnostics/sprint1-acceptance-2026-11-25.md`); **lanzamiento de Spacegulls NO cumplido**: pantalla negra reproducida el 2026-11-25, probable núcleo FCEUmm ausente; FPS/frametimes pendientes |
+| **Sprint 1** | Medición real en el dispositivo, sin modificarlo | `diagnostics/` con JSON y MD del script; benchmark de emuladores instalados manualmente por el usuario; corrección de la integración con RetroArch y sus evidencias (`docs/RETROARCH_INTEGRATION.md`, `docs/ROOT_CAUSE_REPORT.md`, `diagnostics/sprint1-retroarch-evidence.md`); corrección de la biblioteca 0.2.1-library-fix (`docs/LIBRARY_ROOT_CAUSE_REPORT.md`, `diagnostics/sprint1-library-fix-evidence.md`, `scripts/diagnose-library.ps1`) | Identidad y hardware confirmados; biblioteca verificada; **lanzamiento jugable desde 0.2.4-saf**: la pantalla negra era RetroArch 1.22.2 sin permisos de almacenamiento, y con SAF arranca con imagen y audio (`diagnostics/saf-launch-evidence-2026-12-07.md`). Pendientes controles táctiles, matriz de sistemas y benchmark (estado y aritmética en `docs/SPRINT_STATUS_REPORT.md` §3) |
 | **Sprint 1.1 — biblioteca** | Recuperar la ROM invisible y evitar que un fallo de escaneo quede oculto | Launcher 0.2.1-library-fix: escaneo con diagnóstico `BYNEX_SCAN`, estados de fallo distintos, «Actualizar biblioteca», «Restablecer filtros», indicador de escaneo, totales visibles/detectados, diagnóstico de biblioteca en Ajustes y `scripts/diagnose-library.ps1` | 55 pruebas unitarias OK; APK compilado; **aceptación física parcial (2026-11-25)**: `SCAN_END status=READY accepted=3` y filtro NES→1 en el Redmi 10; pulsaciones de UI pendientes con el teléfono desbloqueado |
 | **Sprint 2** | Decisión go/no-go para desbloqueo | Actualización de `FEASIBILITY_REPORT.md` y `RISK_ASSESSMENT.md` | Rendimiento y estabilidad aceptables; backup y recuperación probados |
 | **Sprint 3** | Build Android personalizada (si go) | Imagen LineageOS verificada + launcher FOSS + perfil de arranque | Instalación reproducible y reversión documentada |
 | **Sprint 4 (opcional)** | Exploración mainline | Evaluación de `mt6768-mainline` para `selene` | Soportes de display/táctil/audio/WiFi en mainline |
+
+### 7.1 Estado de versiones (2026-12-08)
+
+Tabla única de versiones del proyecto. El detalle por sprint, con la aritmética de
+cada porcentaje y su evidencia, está en `docs/SPRINT_STATUS_REPORT.md`.
+
+| Versión | `versionCode` | Hito | Verificación |
+|---|---|---|---|
+| 0.2.1-library-fix | 3 | Escaneo con diagnóstico, estados de fallo, «Actualizar» y filtros | Dispositivo (parcial) |
+| 0.2.2-core-warning | 4 | Aviso de núcleo no verificado antes de lanzar | Compila; diálogo sin ver |
+| 0.2.3-core-check | 5 | Botón «Comprobar núcleo NES» en Ajustes | Compila; botón sin ver |
+| 0.2.4-saf | 6 | Lanzamiento por SAF: resuelve la pantalla negra | Dispositivo: imagen y audio |
+| 0.2.5-downloads | 7 | Cola de descargas GC-2 con pausa y hash | Dispositivo: 2/2 |
+| 0.2.6-gc3-install | 8 | Instalación GC-3 en la biblioteca | JVM; pantalla sin ver |
+| 0.2.7-gc4-database | 9 | SQLite `bynex.db` con migración única | JVM; migración sin recorrer |
+| 0.3.0-game-center | 10 | Game Center GC-6 sobre proveedores locales | JVM; pantalla sin ver |
+
+### 7.2 Relato de sprints
+
+| Sprint | Estado | Avance |
+|---|---|---|
+| Sprint 0 — auditoría | Cerrado en entregables (la firma no existe en el repositorio) | 100 % |
+| Sprint 1 — medición y lanzamiento | Abierto: NES jugable; faltan controles, matriz y benchmark | 56 % |
+| Sprint 1.1 — corrección de la biblioteca | Abierto: falta la aceptación táctil y las instrumentadas | 80 % |
+| Sprint 2 — go/no-go | Abierto sin datos de benchmark | 10 % |
+| Sprint 3 — build personalizada | Bloqueado por Sprint 2 | 0 % |
+| Sprint 4 — mainline | Congelado por recomendación | 0 % |
+| Game Center GC-0…GC-4 y GC-6 | Cumplidos en JVM (GC-2 y parte de GC-0 también en dispositivo) | — |
+| Game Center GC-5 | Bloqueado: sin proveedor en línea con licencia y API verificadas | 0 % |
 
 ---
 
@@ -178,6 +207,7 @@ Implicaría, como mínimo: port de U-Boot/TF-A para el bootloader MediaTek, árb
 | `diagnostics/sprint1-library-fix-evidence.md` | Evidencias reales de 0.2.1-library-fix: 55 pruebas, APK y SHA256, script ejecutado; biblioteca y filtro NES verificados en el dispositivo |
 | `diagnostics/sprint1-acceptance-2026-11-25.md` | Aceptación física: biblioteca (captura), límites de MIUI para toques, **fallo de lanzamiento** con pantalla negra (capturas y registro) y cambio 0.2.2-core-warning |
 | `docs/MIUI_ACCEPTANCE_GUIDE.md` | Cómo habilitar toques por ADB e instalación de test en MIUI y cerrar la aceptación pendiente |
+| `docs/DEVICE_SESSION_RUNBOOK.md` | Sesión única con el Redmi 10: 25 instrumentadas, migración a SQLite, aceptación de UI, controles y evidencia esperada |
 | `diagnostics/library-report.md` / `.json` | Informe del último `diagnose-library.ps1` (sin dispositivo en la última ejecución) |
 | `docs/SYSTEM_TEST_MATRIX.md` | Matriz de pruebas por sistema y casos negativos; ejecución pendiente de dispositivo |
 | `docs/RECOVERY_PLAN.md` | Runbook de recuperación: backups, árbol de decisión y procedimientos |

@@ -232,7 +232,7 @@ Solo existe la investigación previa (`research/POSTMARKETOS.md`): `mt6768-mainl
 | ~~G-1~~ | ~~Versionar el trabajo del Sprint 1~~ | — | **Cerrado 2026-12-05:** commit `4e0dc17` con 66 archivos y árbol limpio |
 | ~~G-2~~ | ~~Decidir e incluir `LICENSE`~~ | — | **Cerrado 2026-12-08:** licencia **Apache-2.0** decidida; `LICENSE` con el texto oficial en la raíz y README actualizado. RetroArch (GPLv3) queda fuera de la build |
 | ~~G-3~~ | ~~Añadir CI mínimo (`testDebugUnitTest`)~~ | — | **Cerrado 2026-12-05:** `.github/workflows/android-unit-tests.yml` (push/PR/manual, JDK 17, reporte como artefacto) y `gradlew` en modo `100755`. Pendiente de ver solo la primera ejecución real en GitHub Actions |
-| **G-4** | Unificar el relato de versiones/sprints | P2 | Coexisten «Sprint 1.1», 0.2.1/0.2.2/0.2.3 y un `README` que dice 55 pruebas con 9 instrumentadas sin ejecutar; conviene una sola tabla de versiones con su estado |
+| ~~G-4~~ | ~~Unificar el relato de versiones/sprints~~ | — | **Cerrado 2026-12-08:** tabla única de versiones 0.2.1→0.3.0 en `launcher/README.md` y `docs/PROJECT_MASTER.md` §7.1, y relato de sprints en §7.2 con el mismo recuento (173 pruebas JVM, 25 instrumentadas) |
 
 ---
 
@@ -254,7 +254,7 @@ repositorio, y el prompt prohíbe inventarlos. Se propone el siguiente orden, si
 | **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | **Cumplido 2026-12-08 por pruebas JVM:** la descarga completada se valida y se copia a `<raíz>/<sistema>/`, con carátula local y metadatos; la pantalla de descargas queda sin verificar en el dispositivo |
 | **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | **Cumplido 2026-12-08 con SQLite del framework:** `bynex.db` con `settings`, `installed_games`, `downloads` y `library`; importación única desde las cuatro preferencias de 0.2.x. Prueba instrumentada de migración compilada, sin ejecutar por falta de dispositivo |
 | **GC-5** | Proveedores en línea, uno a uno, con condiciones de uso y API verificadas | GC-0, GC-4 | Ficha por proveedor con URL oficial, licencia y límite de peticiones |
-| **GC-6** | Interfaz Game Center + integración con RetroArch/BIOS | GC-3, GC-5 | Flujo completo en el Redmi 10 con evidencia física |
+| **GC-6** | Interfaz Game Center + integración con RetroArch/BIOS | GC-3, GC-5 | **Parcial 2026-12-08:** catálogo, búsqueda, filtros, paginación y ficha probados en JVM sobre proveedores locales (`0.3.0-game-center`). Falta el catálogo en línea (GC-5) y el recorrido en el Redmi 10 |
 
 **Evidencia de GC-0 (2026-12-07):** `GameProvider.kt` (contrato, `LocalRomProvider`,
 registro agregado con errores por proveedor), `GameCatalog.kt` (normalización,
@@ -391,10 +391,41 @@ reiniciar, base nueva vacía) **compila** con
 `compileDebugAndroidTestKotlin` pero **no se ha ejecutado**: hace falta el Redmi
 10. APK **0.2.7-gc4-database**, `versionCode` 9, versionado en `db29abd`.
 
+**Evidencia de GC-6 (2026-12-08) — interfaz sobre proveedores locales:**
+`GameCenter.kt` concentra toda la decisión en lógica pura: `actionFor`/
+`blockerFor` eligen entre jugar (archivo local o juego instalado), descargar
+(solo licencia libre + HTTPS) y abrir tienda (comercial con `officialUrl`
+HTTPS), o explican por qué no hay acción (`NO_LOCAL_FILE`,
+`NO_AUTHORIZED_DOWNLOAD`, `NO_OFFICIAL_STORE`, `NO_SOURCE`). `page` aplica
+`GameCatalog` en memoria (búsqueda, sistema, licencia, etiquetas), pagina con
+el tamaño que pida la pantalla y devuelve los errores de cada proveedor como
+avisos, sin ocultar los resultados de los demás.
+
+`GameCenterActivity` es una pantalla delgada: buscador, filtro por sistema,
+orden (relevancia/nombre/año/tamaño/popularidad), paginación, avisos de
+proveedor y ficha con los campos declarados y el botón de la acción disponible.
+«Descargar» abre `DownloadsActivity` con el formulario rellenado (título, URL,
+SHA-256 y sistema) y el usuario confirma la licencia; «Jugar» construye la
+`Rom` y usa el mismo contrato de `EmulatorLauncher` que la pantalla principal;
+«Abrir tienda» lanza `ACTION_VIEW`. Se entra desde el botón «Catálogo» de la
+pantalla principal.
+
+Proveedores: `LocalRomProvider` sobre la raíz configurada y, si existe,
+`assets/catalog.json` con `BynexCatalogProvider`. No se incluye catálogo en el
+APK ni se inventan URLs: sin ese archivo solo aparece la biblioteca local.
+
+Verificación: suite JVM **173/173 en verde** (20 clases) con `GameCenterTest`
+16 (acciones y bloqueos, paginación, búsqueda en memoria, filtro por sistema,
+favoritos por id y por ruta, avisos por proveedor, campos del detalle y
+tamaño). `assembleDebug` produce **0.3.0-game-center** (`versionCode` 10) y
+`compileDebugAndroidTestKotlin` sigue en verde. **La pantalla no se ha
+recorrido en el Redmi 10**: no hay dispositivo ni ADB en la sesión.
+
 **Bloqueo real:** GC-5 sigue pendiente. No hay proveedor en línea que autorice
-descargas, y la pantalla de descargas solo admite alta manual de un enlace que
-el usuario ya conoce. La interfaz completa del Game Center (catálogo, búsqueda
-en línea, fichas) sigue perteneciendo a GC-6. La migración de preferencias a
+descargas, así que el catálogo del Game Center solo contiene lo que ya está en
+el dispositivo (o lo que añada un `assets/catalog.json` verificado). GC-6 queda
+cumplido en la parte de interfaz y catálogo local; el flujo en línea y su
+evidencia física siguen dependiendo de GC-5. La migración de preferencias a
 SQLite está escrita y probada en JVM, pero su recorrido real (instalar 0.2.6,
 abrir 0.2.7 y ver los datos) exige el teléfono.
 
@@ -408,6 +439,7 @@ abrir 0.2.7 y ver los datos) exige el teléfono.
 6. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
 7. ~~**GC-3** — conectar la descarga (GC-2) con `MediaValidator` y la instalación en biblioteca.~~ Hecho el 2026-12-08 por pruebas JVM; falta verlo en pantalla.
 8. ~~**GC-4** — base de datos local con migración.~~ Hecho el 2026-12-08 (`bynex.db`, importación única desde las preferencias 0.2.x); falta ver la migración en el teléfono.
-9. **GC-5** — proveedores en línea con licencia y API verificadas. Es el único bloqueo de producto que queda antes de GC-6.
+9. ~~**GC-6 (interfaz local)** — pantalla de catálogo, búsqueda, filtros, paginación y ficha sobre los proveedores locales.~~ Hecho el 2026-12-08 (`0.3.0-game-center`, `GameCenterTest` 16); falta recorrerla en el teléfono.
+10. **GC-5** — proveedores en línea con licencia y API verificadas. Es el único bloqueo de producto que queda para completar GC-6 con catálogo en línea.
 
 **Lectura honesta del estado:** la ingeniería del launcher va por delante del objetivo del sprint. Hay correcciones reales, verificadas en el dispositivo y con pruebas; lo que falta es la validación de producto (un juego funcionando y números de rendimiento). Con el criterio actual, **el Sprint 1 no puede declararse completado**, y el proyecto no está en condiciones de abrir el Sprint 2.

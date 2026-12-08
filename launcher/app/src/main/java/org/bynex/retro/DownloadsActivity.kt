@@ -2,6 +2,7 @@ package org.bynex.retro
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -64,6 +65,9 @@ class DownloadsActivity : Activity() {
         findViewById<Button>(R.id.close_downloads_button).setOnClickListener { finish() }
 
         refresh()
+        // El Game Center puede abrir esta pantalla con una descarga autorizada
+        // ya elegida; el formulario se muestra relleno y el usuario confirma.
+        DownloadPrefill.from(intent)?.let { showAddDialog(it) }
     }
 
     override fun onResume() {
@@ -207,7 +211,7 @@ class DownloadsActivity : Activity() {
 
     // -------------------------------------------------------------- alta manual
 
-    private fun showAddDialog() {
+    private fun showAddDialog(prefill: DownloadPrefill = DownloadPrefill()) {
         val density = resources.displayMetrics.density
         val padding = (16 * density).toInt()
         val container = LinearLayout(this).apply {
@@ -218,20 +222,24 @@ class DownloadsActivity : Activity() {
         val title = EditText(this).apply {
             hint = getString(R.string.download_field_title)
             inputType = android.text.InputType.TYPE_CLASS_TEXT
+            setText(prefill.title)
         }
         val url = EditText(this).apply {
             hint = getString(R.string.download_field_url)
             inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI
-            setText("https://")
-            setSelection(text.length)
+            val initial = prefill.url.ifBlank { "https://" }
+            setText(initial)
+            setSelection(initial.length)
         }
         val sha = EditText(this).apply {
             hint = getString(R.string.download_field_sha)
             inputType = android.text.InputType.TYPE_CLASS_TEXT
+            setText(prefill.sha)
         }
         val fileName = EditText(this).apply {
             hint = getString(R.string.download_field_file)
             inputType = android.text.InputType.TYPE_CLASS_TEXT
+            setText(prefill.fileName)
         }
         val system = Spinner(this).apply {
             adapter = ArrayAdapter(
@@ -239,6 +247,7 @@ class DownloadsActivity : Activity() {
                 android.R.layout.simple_spinner_dropdown_item,
                 RetroSystem.entries.map { it.label }
             )
+            prefill.system?.let { setSelection(RetroSystem.entries.indexOf(it)) }
         }
         val confirm = CheckBox(this).apply {
             text = getString(R.string.download_confirm_license)
@@ -461,6 +470,43 @@ class DownloadsActivity : Activity() {
                     )
                 DownloadStatus.CANCELED -> label
             }
+        }
+    }
+
+    companion object {
+        const val EXTRA_TITLE = "org.bynex.retro.extra.DOWNLOAD_TITLE"
+        const val EXTRA_URL = "org.bynex.retro.extra.DOWNLOAD_URL"
+        const val EXTRA_SHA256 = "org.bynex.retro.extra.DOWNLOAD_SHA256"
+        const val EXTRA_SYSTEM = "org.bynex.retro.extra.DOWNLOAD_SYSTEM"
+    }
+}
+
+/**
+ * Datos con los que el Game Center abre el alta manual de una descarga. Solo se
+ * aceptan URL HTTPS; el usuario sigue confirmando la licencia en el formulario.
+ */
+private data class DownloadPrefill(
+    val title: String = "",
+    val url: String = "",
+    val sha: String = "",
+    val system: RetroSystem? = null
+) {
+    val fileName: String
+        get() = runCatching {
+            url.substringAfterLast('/').substringBefore('?').takeIf { it.isNotBlank() && it.contains('.') }
+        }.getOrNull().orEmpty()
+
+    companion object {
+        fun from(intent: Intent): DownloadPrefill? {
+            val url = intent.getStringExtra(DownloadsActivity.EXTRA_URL).orEmpty().trim()
+            if (!url.startsWith("https://")) return null
+            val system = intent.getStringExtra(DownloadsActivity.EXTRA_SYSTEM).orEmpty()
+            return DownloadPrefill(
+                title = intent.getStringExtra(DownloadsActivity.EXTRA_TITLE).orEmpty(),
+                url = url,
+                sha = intent.getStringExtra(DownloadsActivity.EXTRA_SHA256).orEmpty(),
+                system = RetroSystem.entries.firstOrNull { it.name == system }
+            )
         }
     }
 }

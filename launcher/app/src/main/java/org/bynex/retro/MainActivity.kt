@@ -142,6 +142,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.settings_button).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        findViewById<Button>(R.id.game_center_button).setOnClickListener {
+            startActivity(Intent(this, GameCenterActivity::class.java))
+        }
         findViewById<Button>(R.id.downloads_button).setOnClickListener {
             startActivity(Intent(this, DownloadsActivity::class.java))
         }

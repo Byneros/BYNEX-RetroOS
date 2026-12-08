@@ -76,5 +76,12 @@
             android:exported="false"
             android:label="@string/settings"
             android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".DownloadsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/downloads_title"
+            android:screenOrientation="landscape" />
     </application>
 </manifest>

@@ -17,6 +17,7 @@ object Settings {
     private const val KEY_DEPTH = "scan_depth"
     private const val KEY_IMMERSIVE = "immersive"
     private const val KEY_SORT = "sort_order"
+    private const val KEY_LIBRARY_REVISION = "library_revision"
     private const val KEY_SYSTEM_FILTER = "system_filter"
     private const val KEY_FAVORITES_ONLY = "favorites_only"
     private const val KEY_CORE_PREFIX = "core_"
@@ -50,12 +51,25 @@ object Settings {
     )
 
     /**
-     * Firma de los ajustes que afectan al escaneo (raíz + profundidad). La
-     * pantalla principal la compara al volver de Ajustes para decidir si debe
-     * volver a escanear sin hacerlo en cada reanudación.
+     * Firma de los ajustes que afectan al escaneo (raíz + profundidad + versión
+     * de la biblioteca). La pantalla principal la compara al volver para decidir
+     * si debe volver a escanear sin hacerlo en cada reanudación.
      */
     fun scanSignature(context: Context): String =
-        effectiveRomRoot(context) + "|" + scanDepth(context)
+        effectiveRomRoot(context) + "|" + scanDepth(context) + "|" + libraryRevision(context)
+
+    /**
+     * Cambia cuando GC-3 instala un juego: la pantalla principal vuelve a
+     * escanear sin que el usuario tenga que pulsar «Actualizar».
+     */
+    fun libraryRevision(context: Context): Long =
+        prefs(context).getLong(KEY_LIBRARY_REVISION, 0L)
+
+    fun bumpLibraryRevision(context: Context) {
+        prefs(context).edit()
+            .putLong(KEY_LIBRARY_REVISION, libraryRevision(context) + 1)
+            .apply()
+    }
 
     /** 0 = solo carpeta de sistema; 1-2 = subcarpetas adicionales. */
     fun scanDepth(context: Context): Int =

@@ -36,6 +36,9 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
@@ -54,6 +57,7 @@ class MainActivity : Activity() {
     private lateinit var emptyAction: Button
     private lateinit var adapter: RomAdapter
     private lateinit var store: LibraryStore
+    private lateinit var installedGames: InstalledGamesStore
 
     private var scan: ScanResult = ScanResult(emptyList())
     private var visibleRoms: List<Rom> = emptyList()
@@ -104,6 +108,7 @@ class MainActivity : Activity() {
         filtersView = findViewById(R.id.filters_view)
         emptyAction = findViewById(R.id.empty_action_button)
         store = LibraryStore(this)
+        installedGames = InstalledGamesStore(this)
         adapter = RomAdapter()
         list.adapter = adapter
 
@@ -136,6 +141,9 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.settings_button).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        findViewById<Button>(R.id.downloads_button).setOnClickListener {
+            startActivity(Intent(this, DownloadsActivity::class.java))
         }
         findViewById<Button>(R.id.exit_button).setOnClickListener { showExitDialog() }
         findViewById<Button>(R.id.refresh_button).setOnClickListener { refreshLibrary() }
@@ -661,18 +669,40 @@ class MainActivity : Activity() {
                     rom.file.absolutePath,
                     StorageInfo.formatBytes(rom.file.length()),
                     rom.cover?.absolutePath ?: getString(R.string.details_no_cover),
-                    getString(
-                        R.string.details_core,
-                        Settings.coreFor(this, rom),
-                        getString(
-                            if (overridden) R.string.core_source_game
-                            else R.string.core_source_system
-                        )
-                    )
+                    detailsExtra(rom, overridden)
                 )
             )
             .setPositiveButton(android.R.string.ok, null)
             .show()
+    }
+
+    /**
+     * Núcleo efectivo y, si el juego se instaló desde una descarga, los
+     * metadatos guardados por GC-3 (título, licencia, proveedor, hash y fecha).
+     */
+    private fun detailsExtra(rom: Rom, overridden: Boolean): String {
+        val coreLine = getString(
+            R.string.details_core,
+            Settings.coreFor(this, rom),
+            getString(
+                if (overridden) R.string.core_source_game else R.string.core_source_system
+            )
+        )
+        val game = installedGames.get(rom.file.absolutePath) ?: return coreLine
+        val date = if (game.installedAt > 0) {
+            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(game.installedAt))
+        } else {
+            "—"
+        }
+        return coreLine + "\n\n" + getString(
+            R.string.details_installed,
+            game.title.ifBlank { rom.title },
+            game.license.label,
+            game.providerId.ifBlank { "—" },
+            game.sourceUrl.ifBlank { "—" },
+            game.sha256.ifBlank { "—" },
+            date
+        )
     }
 
     private fun toggleFavorite(rom: Rom) {

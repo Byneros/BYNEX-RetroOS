@@ -123,6 +123,14 @@ class DownloadQueue(initial: List<DownloadEntry> = emptyList()) {
             now
         )
 
+    /** Quita de la cola una entrada terminada; las activas no se pueden borrar. */
+    fun remove(id: String): Boolean {
+        val current = entries[id] ?: return false
+        if (!current.status.terminal) return false
+        entries.remove(id)
+        return true
+    }
+
     fun updateProgress(
         id: String,
         bytesDownloaded: Long,

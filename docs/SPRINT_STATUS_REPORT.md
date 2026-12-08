@@ -251,7 +251,7 @@ repositorio, y el prompt prohíbe inventarlos. Se propone el siguiente orden, si
 | **GC-0** | Contrato `GameProvider` + catálogo unificado + búsqueda/filtros/paginación local, con pruebas JVM | — | **Cumplido 2026-12-07:** proveedor local y proveedor de catálogo JSON con licencia declarada; búsqueda, filtros, paginación y deduplicación cubiertas por pruebas JVM |
 | **GC-1** | Validación y clasificación: extensión + firma de archivo, CUE/BIN y multidisco, rechazo de ejecutables, ZIP seguro (Zip Slip, bombas) | GC-0 | **Cumplido 2026-12-07:** `MediaValidator` y `ZipSafety` con pruebas JVM de ejecutables, CUE/BIN, M3U multidisco, Zip Slip y bombas |
 | **GC-2** | Cola de descargas, pausa/reanudación, estado persistente, estructura `Downloads/` | GC-1 | **Cumplido 2026-12-07:** descarga autorizada con pausa, reanudación por `Range` y SHA-256 verificado, probada en el Redmi 10 |
-| **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | Flujo buscar → descargar → clasificar → instalar sin PC |
+| **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | **Cumplido 2026-12-08 por pruebas JVM:** la descarga completada se valida y se copia a `<raíz>/<sistema>/`, con carátula local y metadatos; la pantalla de descargas queda sin verificar en el dispositivo |
 | **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | Datos de 0.2.x conservados tras migrar |
 | **GC-5** | Proveedores en línea, uno a uno, con condiciones de uso y API verificadas | GC-0, GC-4 | Ficha por proveedor con URL oficial, licencia y límite de peticiones |
 | **GC-6** | Interfaz Game Center + integración con RetroArch/BIOS | GC-3, GC-5 | Flujo completo en el Redmi 10 con evidencia física |
@@ -319,11 +319,46 @@ la ruta, y `CoreWarningInstrumentedTest` no borraba la marca del *otro* núcleo,
 por lo que heredaba una preferencia de una sesión anterior y fallaba sin que
 hubiera defecto en el producto.
 
-**Bloqueo real:** GC-3 en adelante requiere decidir qué proveedor autoriza
-descargas y con qué licencia. GC-2 queda verificado por pruebas (JVM y en
-dispositivo), no por un flujo de usuario: todavía no hay pantalla de descargas
-ni proveedor en línea, y eso pertenece a GC-3 (instalación en biblioteca) y
-GC-6 (interfaz del Game Center).
+**Evidencia de GC-3 (2026-12-08):** `LibraryInstall.kt` conecta la descarga con
+la biblioteca. Solo instala si el archivo sigue teniendo el SHA-256 declarado,
+aplica `MediaValidator` (un ejecutable o un CUE con pistas ausentes no entra),
+copia a `<raíz>/<sistema>/` mediante un temporal y renombrado, e instala las
+pistas de CUE/BIN en la misma carpeta. Nunca sobrescribe contenido distinto:
+si el destino existe con otro hash devuelve `DESTINATION_CONFLICT`; si es
+idéntico, `ALREADY_INSTALLED`. La carátula local (`<juego>.png` junto al archivo
+o en `covers/`) se copia a `<sistema>/covers/`, sin scraping. Los metadatos
+(título, licencia, proveedor, URL de origen, hash y fecha) se guardan en
+`bynex_installed` (`InstalledGames.kt`) y la pantalla de detalles los muestra.
+
+La pantalla nueva es `DownloadsActivity`: lista la cola persistente con
+progreso, permite pausar, reanudar, cancelar y quitar entradas terminadas, da de
+alta una descarga manual (URL HTTPS + SHA-256 + licencia confirmada) y al
+completarse instala automáticamente en la biblioteca. Al instalar se incrementa
+`library_revision`, que entra en la firma de escaneo, así la pantalla principal
+relee el disco al volver sin pedir «Actualizar».
+
+Verificación: suite JVM **151/151 en verde** (18 clases), con
+`LibraryInstallTest` 11 (instalación y hash verificado, carátula junto al
+archivo, ejecutable rechazado, conflicto de destino, ya instalado, CUE/BIN,
+destino esperado y codec de metadatos) y una prueba nueva de `DownloadQueue`
+para quitar solo entradas terminadas. APK **0.2.6-gc3-install**, `versionCode` 8.
+
+También se añadió `LibraryInstallInstrumentedTest` (6 métodos) para ejecutar la
+instalación sobre el almacenamiento real de la app: ROM y carátula instaladas con
+su hash, origen borrado al mover, origen conservado sin mover, hash alterado sin
+tocar la biblioteca, CUE con su pista, conflicto con contenido distinto y
+rechazo de un ELF con extensión `.nes`. La clase **compila**
+(`compileDebugAndroidTestKotlin`) pero **no se ha ejecutado**: requiere el Redmi
+10 conectado, y en esta sesión no hay dispositivo.
+
+La pantalla no se ha recorrido en el Redmi 10: no hay servidor HTTPS real ni
+acceso al dispositivo en esta sesión, y el alta manual exige que el usuario
+conozca el hash del archivo.
+
+**Bloqueo real:** GC-4 y GC-5 siguen pendientes. No hay proveedor en línea que
+autorice descargas ni base de datos; la pantalla de descargas solo admite alta
+manual de un enlace que el usuario ya conoce. La interfaz completa del Game
+Center (catálogo, búsqueda en línea, fichas) sigue perteneciendo a GC-6.
 
 ## 9. Próximos pasos, en orden
 
@@ -333,6 +368,6 @@ GC-6 (interfaz del Game Center).
 4. **S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch (núcleo instalado + visor de registro). Es el único bloqueo del Sprint 1 y de todo el proyecto.
 5. **S1-5 / S1-6** — matriz de sistemas y benchmark R1 en cuanto haya un juego en pantalla.
 6. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
-7. **GC-3** — conectar la descarga (GC-2) con `MediaValidator` y la instalación en biblioteca; antes hay que decidir qué proveedor autoriza descargas y con qué licencia. La interfaz del Game Center sigue en GC-6.
+7. ~~**GC-3** — conectar la descarga (GC-2) con `MediaValidator` y la instalación en biblioteca.~~ Hecho el 2026-12-08 por pruebas JVM; falta verlo en pantalla. Siguen **GC-4** (base de datos local) y **GC-5** (proveedores en línea con licencia verificada).
 
 **Lectura honesta del estado:** la ingeniería del launcher va por delante del objetivo del sprint. Hay correcciones reales, verificadas en el dispositivo y con pruebas; lo que falta es la validación de producto (un juego funcionando y números de rendimiento). Con el criterio actual, **el Sprint 1 no puede declararse completado**, y el proyecto no está en condiciones de abrir el Sprint 2.

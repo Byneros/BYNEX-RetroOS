@@ -66,6 +66,20 @@ class DownloadQueueTest {
     }
 
     @Test
+    fun `quita solo entradas terminadas`() {
+        val queue = DownloadQueue()
+        queue.enqueue(request())
+
+        assertFalse("una entrada en cola no se borra a mano", queue.remove("spacegulls"))
+        queue.markRunning("spacegulls")
+        queue.complete("spacegulls", hash)
+
+        assertTrue(queue.remove("spacegulls"))
+        assertNull(queue.get("spacegulls"))
+        assertFalse(queue.remove("spacegulls"))
+    }
+
+    @Test
     fun `recorre cola, pausa, reanudacion y verificacion`() {
         val queue = DownloadQueue()
         queue.enqueue(request())

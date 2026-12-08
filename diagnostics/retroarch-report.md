@@ -1,6 +1,6 @@
 ﻿# Diagnostico de integracion BYNEX -> RetroArch
 
-Generado: 2026-11-25T15:16:34.4471847-05:00  
+Generado: 2026-12-07T12:58:00.1518160-05:00  
 Modelo: 21061119AL (selene) - Android 13 SDK 33 - arm64-v8a
 
 ## Contrato usado
@@ -24,8 +24,8 @@ am start -n com.retroarch/com.retroarch.browser.retroactivity.RetroActivityFutur
 | cores_dir_readable_by_shell | info | Almacenamiento privado de RetroArch: no legible sin root (esperado) |
 | cores_dir_readable_by_run_as | info | run-as no disponible (build no depurable): no se puede verificar sin root |
 | fceumm_installed | info | no verificable desde ADB |
-| intent_delivered | ok | Starting: Intent { cmp=com.retroarch/.browser.retroactivity.RetroActivityFuture (has extras) } Status: ok LaunchState: COLD Activity: com.retroarch/.browser.retroactivity.RetroActivityFuture TotalTime: 402 WaitTime: 406 Complete |
-| retroarch_in_foreground | ok | topResumedActivity=ActivityRecord{1bedeac u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t42} |
+| intent_delivered | ok | Starting: Intent { cmp=com.retroarch/.browser.retroactivity.RetroActivityFuture (has extras) } Status: ok LaunchState: COLD Activity: com.retroarch/.browser.retroactivity.RetroActivityFuture TotalTime: 497 WaitTime: 502 Complete |
+| retroarch_in_foreground | ok | topResumedActivity=ActivityRecord{f3637d6 u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t30} |
 | core_loaded | fail | Sin lineas RetroArch en el logcat: no se puede afirmar que el nucleo o el contenido cargaran. |
 | retroarch_logcat | warn | sin lineas RetroArch: no se puede verificar la carga del nucleo |
 
@@ -33,7 +33,7 @@ am start -n com.retroarch/com.retroarch.browser.retroactivity.RetroActivityFutur
 
 - Solicitada: True
 - Intent entregado: True
-- Actividad en primer plano: topResumedActivity=ActivityRecord{1bedeac u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t42}
+- Actividad en primer plano: topResumedActivity=ActivityRecord{f3637d6 u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t30}
 - Hallazgo: Sin lineas RetroArch en el logcat: no se puede afirmar que el nucleo o el contenido cargaran.
 
 ## Logcat (RetroArch, ultimas lineas)

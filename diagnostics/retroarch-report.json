@@ -1,6 +1,6 @@
 ﻿{
     "scriptVersion":  "1.0.0",
-    "generatedAt":  "2026-11-25T15:16:34.4471847-05:00",
+    "generatedAt":  "2026-12-07T12:58:00.1518160-05:00",
     "device":  {
                    "model":  "21061119AL",
                    "codename":  "selene",
@@ -74,12 +74,12 @@
                    {
                        "id":  "intent_delivered",
                        "status":  "ok",
-                       "detail":  "Starting: Intent { cmp=com.retroarch/.browser.retroactivity.RetroActivityFuture (has extras) }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: com.retroarch/.browser.retroactivity.RetroActivityFuture\r\nTotalTime: 402\r\nWaitTime: 406\r\nComplete"
+                       "detail":  "Starting: Intent { cmp=com.retroarch/.browser.retroactivity.RetroActivityFuture (has extras) }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: com.retroarch/.browser.retroactivity.RetroActivityFuture\r\nTotalTime: 497\r\nWaitTime: 502\r\nComplete"
                    },
                    {
                        "id":  "retroarch_in_foreground",
                        "status":  "ok",
-                       "detail":  "topResumedActivity=ActivityRecord{1bedeac u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t42}"
+                       "detail":  "topResumedActivity=ActivityRecord{f3637d6 u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t30}"
                    },
                    {
                        "id":  "core_loaded",
@@ -95,7 +95,7 @@
     "launchTest":  {
                        "requested":  true,
                        "intentSent":  true,
-                       "topActivity":  "topResumedActivity=ActivityRecord{1bedeac u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t42}",
+                       "topActivity":  "topResumedActivity=ActivityRecord{f3637d6 u0 com.retroarch/.browser.retroactivity.RetroActivityFuture} t30}",
                        "findings":  [
                                         "Sin lineas RetroArch en el logcat: no se puede afirmar que el nucleo o el contenido cargaran."
                                     ]

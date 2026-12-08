@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo en builds de depuración: las pruebas instrumentadas de descargas levantan
+  un servidor HTTP en 127.0.0.1. El APK de release no incluye este archivo y
+  sigue exigiendo HTTPS, igual que `DownloadRequest.authorized`.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

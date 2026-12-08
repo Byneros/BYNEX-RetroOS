@@ -250,7 +250,7 @@ repositorio, y el prompt prohíbe inventarlos. Se propone el siguiente orden, si
 |---|---|---|---|
 | **GC-0** | Contrato `GameProvider` + catálogo unificado + búsqueda/filtros/paginación local, con pruebas JVM | — | **Cumplido 2026-12-07:** proveedor local y proveedor de catálogo JSON con licencia declarada; búsqueda, filtros, paginación y deduplicación cubiertas por pruebas JVM |
 | **GC-1** | Validación y clasificación: extensión + firma de archivo, CUE/BIN y multidisco, rechazo de ejecutables, ZIP seguro (Zip Slip, bombas) | GC-0 | **Cumplido 2026-12-07:** `MediaValidator` y `ZipSafety` con pruebas JVM de ejecutables, CUE/BIN, M3U multidisco, Zip Slip y bombas |
-| **GC-2** | BYNEX Download Manager (DownloadManager/WorkManager), cola, pausa/reanudación, estado persistente, estructura `Downloads/` | GC-1 | Descarga de un juego autorizado con pausa, reanudación y hash verificado |
+| **GC-2** | Cola de descargas, pausa/reanudación, estado persistente, estructura `Downloads/` | GC-1 | **Cumplido 2026-12-07:** descarga autorizada con pausa, reanudación por `Range` y SHA-256 verificado, probada en el Redmi 10 |
 | **GC-3** | Instalación automática en biblioteca + carátulas locales + metadatos | GC-2 | Flujo buscar → descargar → clasificar → instalar sin PC |
 | **GC-4** | Base de datos local (SQLite/Room) con migraciones e índices | GC-3 | Datos de 0.2.x conservados tras migrar |
 | **GC-5** | Proveedores en línea, uno a uno, con condiciones de uso y API verificadas | GC-0, GC-4 | Ficha por proveedor con URL oficial, licencia y límite de peticiones |
@@ -282,9 +282,48 @@ y ZIP vacíos, y su extracción vuelve a comprobar rutas con tope de bytes.
 Cobertura: `MediaValidationTest` 10 y `ZipSafetyTest` 8; suite JVM **115/115 en
 verde**. Sin conectar todavía al escaneo ni a la instalación: eso es GC-3.
 
-**Bloqueo real:** GC-2 en adelante requiere decidir qué proveedor autoriza
-descargas y con qué licencia. Hasta entonces solo es verificable el trabajo
-local (GC-0/GC-1).
+**Evidencia de GC-2 (2026-12-07):** `Downloads.kt` define `DownloadRequest`
+(solo autoriza licencia libre + HTTPS + SHA-256 válido), `DownloadQueue` con
+transiciones explícitas, `DownloadCodec` persistente y `DownloadLayout`
+(`BYNEX/Downloads/<proveedor>/<sistema>/<archivo>`, con el proveedor aceptado
+solo como `slug` y cualquier otra cosa en `otros`). `DownloadEngine.kt` aporta
+`HttpTransport`: descarga con `Range: bytes=N-` sobre un `.part`, tolera un
+servidor que ignore el rango (200 → reinicia), reintenta una vez si el `.part`
+no encaja (416), mueve el archivo al destino solo si el SHA-256 coincide y borra
+el parcial en cualquier fallo o cancelación.
+
+No se usó `DownloadManager`: sus métodos `pauseDownload`/`resumeDownload` son
+`@SystemApi` y no existen en el SDK público; la pausa real se implementó sobre
+el `.part` y `Range`. `AndroidDownloads` es la capa Android (cola en
+`SharedPreferences`, destino en `Download/` público, progreso persistido en cada
+bloque). El permiso `INTERNET` se declara en el manifest y el cleartext a
+`127.0.0.1` solo se permite en builds de depuración (config de red aparte, para
+las pruebas).
+
+Verificación: suite JVM **139/139 en verde** (17 clases), incluidos
+`DownloadEngineTest` 8 (descarga completa con hash, pausa + reanudación con
+`Range`, hash incorrecto, servidor que ignora el rango, `.part` mayor que el
+recurso, cancelación, 404/URL inválida, `Content-Range`) y `DownloadQueueTest` 9.
+En el dispositivo, `DownloadsInstrumentedTest` **2/2 en verde**
+(`am instrument`): tras la pausa queda el `.part` y nada instalado; la
+reanudación pide `bytes=<recibido>-`; el archivo final queda en
+`/storage/emulated/0/Download/BYNEX/Downloads/bynex-catalog/nes/spacegulls.nes`
+(300 000 bytes, sin `.part`) y la cola persiste `COMPLETED 300000/300000` en
+`bynex_downloads`. APK **0.2.5-downloads**, `versionCode` 7.
+
+Evidencia completa en `diagnostics/gc2-downloads-evidence-2026-12-07.md`.
+
+Dos defectos corregidos al ejecutar las pruebas heredadas: `DownloadQueueTest`
+comparaba `Int` con `Long` en dos aserciones y esperaba el sistema equivocado en
+la ruta, y `CoreWarningInstrumentedTest` no borraba la marca del *otro* núcleo,
+por lo que heredaba una preferencia de una sesión anterior y fallaba sin que
+hubiera defecto en el producto.
+
+**Bloqueo real:** GC-3 en adelante requiere decidir qué proveedor autoriza
+descargas y con qué licencia. GC-2 queda verificado por pruebas (JVM y en
+dispositivo), no por un flujo de usuario: todavía no hay pantalla de descargas
+ni proveedor en línea, y eso pertenece a GC-3 (instalación en biblioteca) y
+GC-6 (interfaz del Game Center).
 
 ## 9. Próximos pasos, en orden
 
@@ -294,5 +333,6 @@ local (GC-0/GC-1).
 4. **S1-2 / S1-3** — resolver la pantalla negra con evidencia del propio RetroArch (núcleo instalado + visor de registro). Es el único bloqueo del Sprint 1 y de todo el proyecto.
 5. **S1-5 / S1-6** — matriz de sistemas y benchmark R1 en cuanto haya un juego en pantalla.
 6. **S2-1 / S2-3** — análisis del benchmark y recuperación probada; después, decisión go/no-go.
+7. **GC-3** — conectar la descarga (GC-2) con `MediaValidator` y la instalación en biblioteca; antes hay que decidir qué proveedor autoriza descargas y con qué licencia. La interfaz del Game Center sigue en GC-6.
 
 **Lectura honesta del estado:** la ingeniería del launcher va por delante del objetivo del sprint. Hay correcciones reales, verificadas en el dispositivo y con pruebas; lo que falta es la validación de producto (un juego funcionando y números de rendimiento). Con el criterio actual, **el Sprint 1 no puede declararse completado**, y el proyecto no está en condiciones de abrir el Sprint 2.

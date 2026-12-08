@@ -2,7 +2,7 @@
 
 Aplicación Android mínima que actúa como **HOME** del teléfono y lanza ROMs en RetroArch. Es la materialización de `research/AOSP.md` §4.3 y de la arquitectura de `reports/FEASIBILITY_REPORT.md` §5.
 
-**Estado:** compila correctamente (`app-debug.apk`, 2 172 384 bytes, versión **0.2.3-core-check**, `versionCode` 5) con Gradle 8.8, AGP 8.5.2, JDK 22 y SDK 34, con 55 pruebas unitarias en verde. **Biblioteca verificada en el Redmi 10** (`21061119AL`, Android 13): `SCAN_END status=READY accepted=3` y filtro NES → 1 juego visible (capturas en `diagnostics/screens/`). **El lanzamiento de Spacegulls sigue en pantalla negra** incluso después de instalar FCEUmm desde el Actualizador (probadas las variantes de `LIBRETRO`: ruta, nombre y sin extra); el menú de RetroArch sí funciona. La investigación quedó interrumpida porque el teléfono se desconectó de ADB; ver `diagnostics/sprint1-acceptance-2026-11-25.md`. 0.2.2 pide confirmación antes de lanzar un núcleo no verificable y 0.2.3 añade la comprobación de núcleo en Ajustes. El contrato está en `docs/RETROARCH_INTEGRATION.md`, la corrección de la biblioteca en `docs/LIBRARY_ROOT_CAUSE_REPORT.md` y la aceptación pendiente en `docs/MIUI_ACCEPTANCE_GUIDE.md`.
+**Estado:** compila correctamente (`app-debug.apk`, 2 267 085 bytes, versión **0.2.5-downloads**, `versionCode` 7) con Gradle 8.8, AGP 8.5.2, JDK 22 y SDK 34, con **139 pruebas unitarias en verde**. **Biblioteca verificada en el Redmi 10** (`21061119AL`, Android 13): `SCAN_END status=READY accepted=4` y filtro NES + búsqueda comprobados en pantalla (`diagnostics/screens/16-bynex-busqueda-catalogo.png`). **El lanzamiento de Spacegulls ya se ejecuta**: la pantalla negra era RetroArch 1.22.2 sin permisos de almacenamiento; con la ROM por SAF arranca con imagen y audio (`diagnostics/saf-launch-evidence-2026-12-07.md`), pendiente la confirmación táctil de controles. **GC-2 (gestor de descargas)** implementado y probado en el dispositivo: pausa, reanudación por `Range` y SHA-256 verificado en `Download/BYNEX/Downloads/…`. El contrato de RetroArch está en `docs/RETROARCH_INTEGRATION.md`, la corrección de la biblioteca en `docs/LIBRARY_ROOT_CAUSE_REPORT.md` y la aceptación pendiente de UI en `docs/MIUI_ACCEPTANCE_GUIDE.md`.
 
 ---
 
@@ -20,11 +20,12 @@ Aplicación Android mínima que actúa como **HOME** del teléfono y lanza ROMs 
 | Comprobación de núcleo | `SettingsActivity.kt` + `activity_settings.xml` | Botón «Comprobar núcleo NES (FCEUmm)»: estado (presente, ausente o no verificable), ruta y pasos para descargarlo, con acceso directo a RetroArch |
 | Contrato RetroArch | `RetroArchContract.kt` | Componente, extras y resolución de la carpeta de núcleos (config → `retroarch.cfg` → `/data/user/0/<pkg>/cores`) |
 | Diagnóstico | `LaunchLog.kt` + Ajustes | Estados `INTENT_SENT`/`EMULATOR_OPENED`/`RUN_UNCONFIRMED`/`RUN_CONFIRMED`, sin datos personales |
+| Cola de descargas (GC-2) | `Downloads.kt` + `DownloadEngine.kt` + `AndroidDownloads.kt` | Solo autoriza licencia libre + HTTPS + SHA-256; pausa y reanudación por `Range` sobre un `.part`, hash verificado antes de instalar en `Download/BYNEX/Downloads/<proveedor>/<sistema>/` |
 | Núcleo por juego | Menú de la ROM (pulsación larga) | Override por archivo; precedencia juego > sistema > recomendado |
 | Abrir con | `EmulatorLauncher.openWith` + `res/xml/file_paths.xml` | Botón «Abrir con» en cada fila o pulsación larga: selector del sistema con la ROM como `content://` (FileProvider) |
 | Ajustes | `Settings.kt` + diálogo | Ruta raíz de ROMs persistida en `SharedPreferences` |
 
-Única dependencia del APK: `androidx.core` (FileProvider). Sin red, sin cuentas, sin telemetría. JUnit y AndroidX Test se usan solo en los tests.
+Única dependencia del APK: `androidx.core` (FileProvider). Sin cuentas, sin telemetría y sin servicios de terceros: la red solo se usa para descargar contenido libre y autorizado por HTTPS (GC-2). JUnit y AndroidX Test se usan solo en los tests.
 
 La lista muestra la pista «Toca «Abrir con» o mantén pulsada una ROM para abrirla con otra aplicación» cuando hay ROMs. El botón de cada fila es enfocable con D-pad, así que el selector no depende de una pulsación larga.
 
@@ -94,14 +95,14 @@ powershell -ExecutionPolicy Bypass -File scripts/diagnose-library.ps1 -LaunchApp
 adb logcat -s BYNEX_SCAN:V
 ```
 
-Tests unitarios del escaneo y del mapeo de sistemas (JVM, sin emulador ni dispositivo; 55 pruebas):
+Tests unitarios del escaneo, del catálogo y de las descargas (JVM, sin emulador ni dispositivo; 139 pruebas, incluidas las del transporte HTTP con un servidor local):
 
 ```bash
 cd launcher
 ./gradlew testDebugUnitTest
 ```
 
-Tests instrumentados: contrato de RetroArch (`RetroArchLaunchIntegrationTest`) y FileProvider. Requieren dispositivo o emulador conectado:
+Tests instrumentados: contrato de RetroArch (`RetroArchLaunchIntegrationTest`), FileProvider, biblioteca, aviso de núcleo y descargas (`DownloadsInstrumentedTest`). Requieren dispositivo o emulador conectado:
 
 ```bash
 ./gradlew connectedDebugAndroidTest
@@ -127,14 +128,16 @@ Para usarla como HOME: Ajustes de Android → Aplicaciones → Aplicación de in
 ## 5. Limitaciones conocidas / pendientes
 
 - El escaneo y el filtro NES están verificados en `selene` (por registro y visualmente); «Todos», búsqueda y «Restablecer filtros» siguen sin confirmación visual porque MIUI bloquea `adb shell input` sin la opción de depuración de seguridad.
-- El lanzamiento real de Spacegulls no funciona hoy: pantalla negra en RetroArch (probable núcleo FCEUmm ausente). Ver `diagnostics/sprint1-acceptance-2026-11-25.md`.
+- El lanzamiento de Spacegulls funciona desde 0.2.4-saf, pero la concesión SAF es por carpeta: el resto de sistemas necesita abrir su carpeta una vez en RetroArch. Los controles táctiles siguen sin confirmación (MIUI bloquea `input`).
+- Las descargas (GC-2) están probadas por pruebas JVM y en el dispositivo, no por un flujo de usuario: aún no hay pantalla de descargas ni proveedor en línea. Eso es GC-3/GC-6, y exige decidir qué proveedor autoriza descargas y con qué licencia.
+- MIUI vuelve a bloquear `adb install` con `INSTALL_FAILED_USER_RESTRICTED` cuando se desactiva «Instalar vía USB»; hay que reactivarlo en Opciones de desarrollador para instalar un APK nuevo.
 - El permiso `MANAGE_EXTERNAL_STORAGE` es aceptable para una app instalada manualmente, pero no para Play Store.
 - Hay favoritos, historial, carátulas locales y orden, pero no scraping ni perfiles por mando.
 - Lemuroid **no acepta archivos por intent**: su manifest solo expone `ACTION_VIEW` para `lemuroid://<paquete>/play-game/id/<id>`, donde `id` es la clave de su base de datos interna. Por eso el fallback abre su pantalla principal para elegir la ROM allí. Para otros emuladores sí existe la pulsación larga → "Abrir con" (`content://`).
 - Si no hay ninguno de los dos emuladores, se muestra un aviso.
 - El selector muestra las apps que declaren `ACTION_VIEW` para el MIME del sistema; si ninguna, reintenta con `*/*`. Algunos emuladores solo aceptan rutas, no `content://`.
 - El `root-path` del FileProvider expone cualquier ruta legible por la app (necesario para microSD); el provider no está exportado y solo concede lectura por intent.
-- Tests unitarios JVM para `RomScanner` y el mapeo de sistemas; test instrumentado del FileProvider que **compila pero no se ha ejecutado** (sin dispositivo). Sin CI.
+- Suite JVM (139 pruebas) y CI que ejecuta `testDebugUnitTest` en cada push; las pruebas instrumentadas se lanzan a mano porque dependen del teléfono.
 - Aceptación física parcial de 0.2.1-library-fix en el Redmi 10 (escaneo y filtro NES por registro); faltan las pulsaciones de UI y el lanzamiento real de Spacegulls: `diagnostics/sprint1-library-fix-evidence.md`.
 - **Licencia pendiente de decisión** (GPLv3 o Apache-2.0, según `research/AOSP.md` §4.3). Hasta fijarla, el código no debe distribuirse como producto.
 

@@ -19,18 +19,18 @@ instalado con `adb install -r` → **Success**; `versionCode=6`,
 El escaneo real conserva la biblioteca (4 juegos) y la validación no descarta
 ninguna ROM legítima; el filtro del catálogo se ejecuta en el dispositivo.
 
-## Lo NO verificado, y por qué
+## Búsqueda verificada en pantalla (15:16)
 
-La comprobación visual de la **búsqueda** no se pudo hacer:
+`adb shell input` sigue bloqueado por MIUI (`INJECT_EVENTS`), así que la
+comprobación se hizo con una prueba instrumentada que escribe en el campo real y
+captura la pantalla desde la app:
 
-- El teléfono estaba dormido (`mWakefulness=Asleep`).
-- `adb shell input keyevent`, `input text` y `input tap` fallan con
-  `SecurityException: INJECT_EVENTS`, el bloqueo MIUI ya documentado en S1-1.
-- Ni `monkey` ni `am start -f 0x00280000` (turn screen on / show when locked)
-  despertaron la pantalla.
-- La captura `screencap` sale negra (12 KB sin contenido) y se descartó: no es
-  evidencia.
+- `LibrarySearchInstrumentedTest` → **OK (1 test)**.
+- Escribir `zzz-sin-resultados` deja la lista en 0 (aserción).
+- Escribir `space` deja **1** resultado y el título empieza por `Spacegulls`.
+- Captura: `diagnostics/screens/16-bynex-busqueda-catalogo.png`, donde se ven el
+  campo con `space`, la franja «Filtros activos: sistema NES · búsqueda «space»»
+  y la fila Spacegulls.
 
-Para cerrarlo hace falta pulsar el teléfono una vez y activar «Depurar USB
-(Ajustes de seguridad)» (S1-1); después basta escribir `space` en el buscador y
-capturar que queda «1 de 4 juegos visibles».
+La actividad se arrancó con `am start` desde el propio test porque un inicio
+por instrumentación se considera segundo plano y el sistema lo bloquea.

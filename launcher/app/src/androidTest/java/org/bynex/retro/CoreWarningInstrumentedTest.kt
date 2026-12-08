@@ -26,6 +26,8 @@ class CoreWarningInstrumentedTest {
 
     private val coreName = "fceumm_libretro_android.so"
 
+    private val otherCore = "snes9x_libretro_android.so"
+
     private fun retroArchInstalled(): Boolean =
         runCatching { context.packageManager.getPackageInfo("com.retroarch", 0) }.isSuccess
 
@@ -43,7 +45,11 @@ class CoreWarningInstrumentedTest {
 
     @Test
     fun elAvisoSeRecuerdaPorNucleoYSePuedeOlvidar() {
+        // La preferencia persiste entre ejecuciones: sin borrar la del otro
+        // núcleo, la comprobación de aislamiento hereda estado de una sesión
+        // anterior y falla sin que haya defecto.
         Settings.clearCoreWarning(context, coreName)
+        Settings.clearCoreWarning(context, otherCore)
         assertTrue(
             "el aviso no debe estar marcado tras borrarlo",
             !Settings.isCoreWarningAcknowledged(context, coreName)
@@ -56,7 +62,7 @@ class CoreWarningInstrumentedTest {
         )
         assertTrue(
             "la marca es por núcleo: no debe afectar a otro",
-            !Settings.isCoreWarningAcknowledged(context, "snes9x_libretro_android.so")
+            !Settings.isCoreWarningAcknowledged(context, otherCore)
         )
 
         Settings.clearCoreWarning(context, coreName)
